@@ -2,4 +2,5 @@
 .mcp-budget/**
 .vscode-test/**
 test/**
+scripts/**
 *.vsix

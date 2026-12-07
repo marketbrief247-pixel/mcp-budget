@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-06",
-  "notes": "Baseline conservative estimates of tool counts and schema token overhead per MCP server when loaded into an LLM context window.",
+  "updated_at": "2026-12-07",
+  "notes": "Curated baseline estimates of tool counts and schema token overhead per MCP server when loaded into an LLM context window.",
   "default_unknown_server": {
     "estimated_tools": 10,
     "estimated_tokens": 4200
@@ -11,6 +11,12 @@
       "keywords": ["github", "server-github", "github-mcp"],
       "estimated_tools": 26,
       "estimated_tokens": 11500,
+      "category": "vcs"
+    },
+    "gitlab": {
+      "keywords": ["gitlab", "server-gitlab"],
+      "estimated_tools": 20,
+      "estimated_tokens": 8800,
       "category": "vcs"
     },
     "playwright": {
@@ -25,10 +31,58 @@
       "estimated_tokens": 2800,
       "category": "browser"
     },
+    "firecrawl": {
+      "keywords": ["firecrawl", "firecrawl-mcp"],
+      "estimated_tools": 8,
+      "estimated_tokens": 3700,
+      "category": "web"
+    },
+    "fetch": {
+      "keywords": ["mcp-server-fetch", "server-fetch"],
+      "estimated_tools": 1,
+      "estimated_tokens": 550,
+      "category": "web"
+    },
+    "context7": {
+      "keywords": ["context7", "@upstash/context7"],
+      "estimated_tools": 2,
+      "estimated_tokens": 950,
+      "category": "docs"
+    },
+    "sequential-thinking": {
+      "keywords": ["sequential-thinking", "server-sequential-thinking"],
+      "estimated_tools": 1,
+      "estimated_tokens": 700,
+      "category": "reasoning"
+    },
+    "exa": {
+      "keywords": ["exa-mcp", "exa-search"],
+      "estimated_tools": 6,
+      "estimated_tokens": 2700,
+      "category": "search"
+    },
+    "tavily": {
+      "keywords": ["tavily", "tavily-mcp"],
+      "estimated_tools": 4,
+      "estimated_tokens": 1800,
+      "category": "search"
+    },
+    "brave-search": {
+      "keywords": ["brave-search", "server-brave-search"],
+      "estimated_tools": 2,
+      "estimated_tokens": 950,
+      "category": "search"
+    },
     "postgres": {
       "keywords": ["postgres", "postgresql", "server-postgres"],
       "estimated_tools": 8,
       "estimated_tokens": 3400,
+      "category": "database"
+    },
+    "mysql": {
+      "keywords": ["mysql", "mysql-mcp"],
+      "estimated_tools": 7,
+      "estimated_tokens": 3000,
       "category": "database"
     },
     "sqlite": {
@@ -37,10 +91,34 @@
       "estimated_tokens": 2500,
       "category": "database"
     },
+    "mongodb": {
+      "keywords": ["mongodb", "mongodb-mcp"],
+      "estimated_tools": 14,
+      "estimated_tokens": 6100,
+      "category": "database"
+    },
+    "redis": {
+      "keywords": ["redis", "redis-mcp"],
+      "estimated_tools": 12,
+      "estimated_tokens": 4900,
+      "category": "database"
+    },
     "supabase": {
       "keywords": ["supabase", "supabase-mcp"],
       "estimated_tools": 22,
       "estimated_tokens": 9200,
+      "category": "database"
+    },
+    "neon": {
+      "keywords": ["neon-mcp", "@neondatabase/mcp"],
+      "estimated_tools": 16,
+      "estimated_tokens": 6800,
+      "category": "database"
+    },
+    "prisma": {
+      "keywords": ["prisma-mcp", "prisma-postgres"],
+      "estimated_tools": 10,
+      "estimated_tokens": 4300,
       "category": "database"
     },
     "filesystem": {
@@ -49,11 +127,17 @@
       "estimated_tokens": 4400,
       "category": "files"
     },
-    "slack": {
-      "keywords": ["slack", "server-slack"],
+    "google-drive": {
+      "keywords": ["gdrive", "google-drive"],
       "estimated_tools": 8,
-      "estimated_tokens": 3600,
-      "category": "comms"
+      "estimated_tokens": 3500,
+      "category": "files"
+    },
+    "obsidian": {
+      "keywords": ["obsidian", "obsidian-mcp"],
+      "estimated_tools": 10,
+      "estimated_tokens": 4100,
+      "category": "notes"
     },
     "notion": {
       "keywords": ["notion", "notion-mcp"],
@@ -61,20 +145,38 @@
       "estimated_tokens": 7800,
       "category": "docs"
     },
+    "slack": {
+      "keywords": ["slack", "server-slack"],
+      "estimated_tools": 8,
+      "estimated_tokens": 3600,
+      "category": "comms"
+    },
+    "gmail": {
+      "keywords": ["gmail", "gmail-mcp"],
+      "estimated_tools": 11,
+      "estimated_tokens": 4800,
+      "category": "comms"
+    },
     "stripe": {
       "keywords": ["stripe", "@stripe/mcp"],
       "estimated_tools": 16,
       "estimated_tokens": 6900,
       "category": "payments"
     },
-    "brave-search": {
-      "keywords": ["brave-search", "server-brave-search"],
-      "estimated_tools": 2,
-      "estimated_tokens": 950,
-      "category": "search"
+    "shopify": {
+      "keywords": ["shopify", "shopify-dev-mcp"],
+      "estimated_tools": 12,
+      "estimated_tokens": 5300,
+      "category": "ecommerce"
+    },
+    "hubspot": {
+      "keywords": ["hubspot", "hubspot-mcp"],
+      "estimated_tools": 19,
+      "estimated_tokens": 8400,
+      "category": "crm"
     },
     "memory": {
-      "keywords": ["memory", "server-memory"],
+      "keywords": ["server-memory", "memory-mcp"],
       "estimated_tools": 9,
       "estimated_tokens": 3600,
       "category": "memory"
@@ -83,6 +185,18 @@
       "keywords": ["sentry", "sentry-mcp"],
       "estimated_tools": 12,
       "estimated_tokens": 5100,
+      "category": "observability"
+    },
+    "datadog": {
+      "keywords": ["datadog", "datadog-mcp"],
+      "estimated_tools": 15,
+      "estimated_tokens": 6600,
+      "category": "observability"
+    },
+    "grafana": {
+      "keywords": ["grafana", "mcp-grafana"],
+      "estimated_tools": 17,
+      "estimated_tokens": 7300,
       "category": "observability"
     },
     "linear": {
@@ -97,11 +211,35 @@
       "estimated_tokens": 7900,
       "category": "pm"
     },
+    "asana": {
+      "keywords": ["asana", "asana-mcp"],
+      "estimated_tools": 15,
+      "estimated_tokens": 6400,
+      "category": "pm"
+    },
     "figma": {
       "keywords": ["figma", "figma-mcp"],
       "estimated_tools": 10,
       "estimated_tokens": 4300,
       "category": "design"
+    },
+    "vercel": {
+      "keywords": ["vercel", "vercel-mcp"],
+      "estimated_tools": 13,
+      "estimated_tokens": 5700,
+      "category": "cloud"
+    },
+    "cloudflare": {
+      "keywords": ["cloudflare", "@cloudflare/mcp"],
+      "estimated_tools": 18,
+      "estimated_tokens": 7900,
+      "category": "cloud"
+    },
+    "aws": {
+      "keywords": ["aws-mcp", "awslabs"],
+      "estimated_tools": 20,
+      "estimated_tokens": 8900,
+      "category": "cloud"
     },
     "docker": {
       "keywords": ["docker", "docker-mcp"],
@@ -114,12 +252,6 @@
       "estimated_tools": 20,
       "estimated_tokens": 8600,
       "category": "infra"
-    },
-    "fetch": {
-      "keywords": ["fetch", "mcp-server-fetch"],
-      "estimated_tools": 1,
-      "estimated_tokens": 550,
-      "category": "web"
     }
   }
 }
