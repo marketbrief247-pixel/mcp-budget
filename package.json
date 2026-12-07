@@ -1,0 +1,67 @@
+{
+  "name": "mcp-budget",
+  "displayName": "MCP Profile & Token Budget Manager",
+  "publisher": "marketbrief247-pixel",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marketbrief247-pixel/mcp-budget.git"
+  },
+  "homepage": "https://github.com/marketbrief247-pixel/mcp-budget#readme",
+  "description": "Measure MCP server context token overhead, detect tool-limit bloat in VS Code & Cursor, and switch MCP profiles in one click.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=20.0.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cursor",
+    "tokens",
+    "context-window",
+    "ai"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test test/analyzer.test.mjs"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "mcpBudget.switchProfile",
+        "title": "MCP Budget: Switch Profile"
+      },
+      {
+        "command": "mcpBudget.saveCurrentProfile",
+        "title": "MCP Budget: Save Current Config as Profile"
+      },
+      {
+        "command": "mcpBudget.showAudit",
+        "title": "MCP Budget: Show Token & Tool Audit"
+      }
+    ],
+    "configuration": {
+      "title": "MCP Budget",
+      "properties": {
+        "mcpBudget.tokenBudget": {
+          "type": "number",
+          "default": 25000,
+          "description": "Warning threshold for estimated total MCP schema tokens per turn."
+        },
+        "mcpBudget.toolWarningLimit": {
+          "type": "number",
+          "default": 40,
+          "description": "Warning threshold for total active MCP tools (Cursor soft cap ~40, VS Code hard cap 128)."
+        }
+      }
+    }
+  }
+}

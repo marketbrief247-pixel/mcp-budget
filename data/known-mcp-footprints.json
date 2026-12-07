@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-06",
+  "notes": "Baseline conservative estimates of tool counts and schema token overhead per MCP server when loaded into an LLM context window.",
+  "default_unknown_server": {
+    "estimated_tools": 10,
+    "estimated_tokens": 4200
+  },
+  "servers": {
+    "github": {
+      "keywords": ["github", "server-github", "github-mcp"],
+      "estimated_tools": 26,
+      "estimated_tokens": 11500,
+      "category": "vcs"
+    },
+    "playwright": {
+      "keywords": ["playwright", "@playwright/mcp"],
+      "estimated_tools": 24,
+      "estimated_tokens": 9800,
+      "category": "browser"
+    },
+    "puppeteer": {
+      "keywords": ["puppeteer", "server-puppeteer"],
+      "estimated_tools": 7,
+      "estimated_tokens": 2800,
+      "category": "browser"
+    },
+    "postgres": {
+      "keywords": ["postgres", "postgresql", "server-postgres"],
+      "estimated_tools": 8,
+      "estimated_tokens": 3400,
+      "category": "database"
+    },
+    "sqlite": {
+      "keywords": ["sqlite", "server-sqlite"],
+      "estimated_tools": 6,
+      "estimated_tokens": 2500,
+      "category": "database"
+    },
+    "supabase": {
+      "keywords": ["supabase", "supabase-mcp"],
+      "estimated_tools": 22,
+      "estimated_tokens": 9200,
+      "category": "database"
+    },
+    "filesystem": {
+      "keywords": ["filesystem", "server-filesystem"],
+      "estimated_tools": 11,
+      "estimated_tokens": 4400,
+      "category": "files"
+    },
+    "slack": {
+      "keywords": ["slack", "server-slack"],
+      "estimated_tools": 8,
+      "estimated_tokens": 3600,
+      "category": "comms"
+    },
+    "notion": {
+      "keywords": ["notion", "notion-mcp"],
+      "estimated_tools": 18,
+      "estimated_tokens": 7800,
+      "category": "docs"
+    },
+    "stripe": {
+      "keywords": ["stripe", "@stripe/mcp"],
+      "estimated_tools": 16,
+      "estimated_tokens": 6900,
+      "category": "payments"
+    },
+    "brave-search": {
+      "keywords": ["brave-search", "server-brave-search"],
+      "estimated_tools": 2,
+      "estimated_tokens": 950,
+      "category": "search"
+    },
+    "memory": {
+      "keywords": ["memory", "server-memory"],
+      "estimated_tools": 9,
+      "estimated_tokens": 3600,
+      "category": "memory"
+    },
+    "sentry": {
+      "keywords": ["sentry", "sentry-mcp"],
+      "estimated_tools": 12,
+      "estimated_tokens": 5100,
+      "category": "observability"
+    },
+    "linear": {
+      "keywords": ["linear", "linear-mcp"],
+      "estimated_tools": 14,
+      "estimated_tokens": 5800,
+      "category": "pm"
+    },
+    "jira": {
+      "keywords": ["jira", "atlassian"],
+      "estimated_tools": 18,
+      "estimated_tokens": 7900,
+      "category": "pm"
+    },
+    "figma": {
+      "keywords": ["figma", "figma-mcp"],
+      "estimated_tools": 10,
+      "estimated_tokens": 4300,
+      "category": "design"
+    },
+    "docker": {
+      "keywords": ["docker", "docker-mcp"],
+      "estimated_tools": 15,
+      "estimated_tokens": 6200,
+      "category": "infra"
+    },
+    "kubernetes": {
+      "keywords": ["kubernetes", "k8s", "kubectl-mcp"],
+      "estimated_tools": 20,
+      "estimated_tokens": 8600,
+      "category": "infra"
+    },
+    "fetch": {
+      "keywords": ["fetch", "mcp-server-fetch"],
+      "estimated_tools": 1,
+      "estimated_tokens": 550,
+      "category": "web"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { analyzeWorkspace, formatAuditMarkdown } = require("../src/analyzer.js");
+const { saveProfile, applyProfile, loadProfiles } = require("../src/profiles.js");
+
+function makeTempWorkspace() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "mcp-budget-test-"));
+}
+
+describe("MCP Budget Analyzer & Profiles", () => {
+  it("calculates token and tool footprints and triggers budget warnings", () => {
+    const root = makeTempWorkspace();
+    try {
+      const vscodeDir = path.join(root, ".vscode");
+      fs.mkdirSync(vscodeDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(vscodeDir, "mcp.json"),
+        JSON.stringify({
+          servers: {
+            github: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"] },
+            playwright: { command: "npx", args: ["-y", "@playwright/mcp"] },
+            supabase: { command: "npx", args: ["-y", "supabase-mcp"] },
+            disabledOne: { command: "npx", args: ["-y", "server-postgres"], disabled: true }
+          }
+        }),
+        "utf8"
+      );
+
+      const report = analyzeWorkspace(root, { tokenBudget: 25000, toolWarningLimit: 40 });
+      assert.equal(report.activeCount, 3);
+      assert.equal(report.disabledCount, 1);
+      assert.equal(report.totalTools, 26 + 24 + 22);
+      assert.equal(report.totalTokens, 11500 + 9800 + 9200);
+      assert.ok(report.warnings.some((w) => w.code === "TOKEN_BUDGET_EXCEEDED"));
+      assert.ok(report.warnings.some((w) => w.code === "TOOL_LIMIT_WARNING"));
+
+      const md = formatAuditMarkdown(report);
+      assert.match(md, /# MCP Budget Audit/);
+      assert.match(md, /github/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("detects uncatalogued servers in .cursor/mcp.json", () => {
+    const root = makeTempWorkspace();
+    try {
+      const cursorDir = path.join(root, ".cursor");
+      fs.mkdirSync(cursorDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(cursorDir, "mcp.json"),
+        JSON.stringify({
+          mcpServers: {
+            "custom-internal-tool": { command: "node", args: ["server.js"] }
+          }
+        }),
+        "utf8"
+      );
+
+      const report = analyzeWorkspace(root);
+      assert.equal(report.activeCount, 1);
+      assert.ok(report.warnings.some((w) => w.code === "UNKNOWN_SERVERS_PRESENT"));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("saves profiles and applies them with automatic .bak backup", () => {
+    const root = makeTempWorkspace();
+    try {
+      const vscodeDir = path.join(root, ".vscode");
+      fs.mkdirSync(vscodeDir, { recursive: true });
+      const mcpPath = path.join(vscodeDir, "mcp.json");
+
+      const minimalConfig = {
+        servers: {
+          fetch: { command: "uvx", args: ["mcp-server-fetch"] }
+        }
+      };
+      fs.writeFileSync(mcpPath, JSON.stringify(minimalConfig, null, 2), "utf8");
+      saveProfile(root, "minimal", mcpPath);
+
+      const heavyConfig = {
+        servers: {
+          fetch: { command: "uvx", args: ["mcp-server-fetch"] },
+          github: { command: "npx", args: ["-y", "server-github"] }
+        }
+      };
+      fs.writeFileSync(mcpPath, JSON.stringify(heavyConfig, null, 2), "utf8");
+
+      const store = loadProfiles(root);
+      assert.ok(store.profiles.minimal);
+
+      const res = applyProfile(root, "minimal", mcpPath);
+      assert.equal(res.serverCount, 1);
+      assert.ok(fs.existsSync(`${mcpPath}.bak`));
+
+      const restored = JSON.parse(fs.readFileSync(mcpPath, "utf8"));
+      assert.deepEqual(Object.keys(restored.servers), ["fetch"]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

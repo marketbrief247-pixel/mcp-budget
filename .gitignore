@@ -1,0 +1,4 @@
+node_modules/
+*.vsix
+.mcp-budget/
+.vscode-test/
