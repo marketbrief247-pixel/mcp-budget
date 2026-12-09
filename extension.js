@@ -88,7 +88,13 @@ function activate(context) {
     if (configs.length === 0) return;
     const res = applyProfile(root, picked, configs[0].filePath);
     refreshStatusBar();
-    vscode.window.showInformationMessage(`Switched MCP profile to '${res.appliedProfile}' (${res.serverCount} servers).`);
+    const action = await vscode.window.showInformationMessage(
+      `Switched MCP profile to '${res.appliedProfile}' (${res.serverCount} servers). Reload window so the MCP client applies the change.`,
+      "Reload Window"
+    );
+    if (action === "Reload Window") {
+      await vscode.commands.executeCommand("workbench.action.reloadWindow");
+    }
   });
 
   const watcher = vscode.workspace.createFileSystemWatcher("**/{.vscode,.cursor}/mcp.json");

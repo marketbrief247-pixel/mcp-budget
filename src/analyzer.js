@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { parseJsonc } = require("./jsonc");
 
 const DEFAULT_FOOTPRINTS_PATH = path.join(__dirname, "..", "data", "known-mcp-footprints.json");
 
@@ -90,7 +91,7 @@ function analyzeWorkspace(workspaceRoot, options = {}) {
   for (const entry of configFiles) {
     try {
       const raw = fs.readFileSync(entry.filePath, "utf8");
-      const parsed = JSON.parse(raw);
+      const parsed = parseJsonc(raw);
       const map = extractServerEntries(parsed);
       for (const [serverName, serverConfig] of Object.entries(map)) {
         const disabled = Boolean(serverConfig && serverConfig.disabled === true);
@@ -111,6 +112,7 @@ function analyzeWorkspace(workspaceRoot, options = {}) {
   const activeServers = servers.filter((s) => !s.disabled);
   const totalTools = activeServers.reduce((sum, s) => sum + s.estimatedTools, 0);
   const totalTokens = activeServers.reduce((sum, s) => sum + s.estimatedTokens, 0);
+  const cachedBilledTokens = Math.round(totalTokens * 0.1);
   const unknownActive = activeServers.filter((s) => !s.known);
 
   const warnings = [];
@@ -147,6 +149,7 @@ function analyzeWorkspace(workspaceRoot, options = {}) {
     disabledCount: servers.length - activeServers.length,
     totalTools,
     totalTokens,
+    cachedBilledTokens,
     tokenBudget,
     toolWarningLimit,
     warnings
@@ -162,7 +165,8 @@ function formatAuditMarkdown(report) {
     "",
     `- Active servers: **${report.activeCount}** (disabled: ${report.disabledCount})`,
     `- Estimated tools: **${report.totalTools}** (warning limit: ${report.toolWarningLimit})`,
-    `- Estimated schema tokens/turn: **~${report.totalTokens.toLocaleString()}** (budget: ${report.tokenBudget.toLocaleString()})`,
+    `- Estimated resident schema tokens (context window): **~${report.totalTokens.toLocaleString()}** (budget: ${report.tokenBudget.toLocaleString()})`,
+    `- Estimated cached-prefix billed equivalent (~0.1x cache hit): **~${(report.cachedBilledTokens ?? Math.round(report.totalTokens * 0.1)).toLocaleString()}**`,
     ""
   ];
 
@@ -180,6 +184,13 @@ function formatAuditMarkdown(report) {
       `| ${s.name} | ${s.sourceKind} | ${s.disabled ? "disabled" : "active"} | ${s.estimatedTools} | ~${s.estimatedTokens.toLocaleString()} |`
     );
   }
+  lines.push(
+    "",
+    "> **Notes**:",
+    "> - Per-server tool footprint matters as much as total tool count when models select among active tools.",
+    "> - Non-English tool descriptions (e.g., Japanese or Korean) can consume 2-3x more tokens than English `chars/4` estimates.",
+    "> - After switching profiles, reload the editor window so your MCP client restarts with the updated server list."
+  );
   return lines.join("\n");
 }
 

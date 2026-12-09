@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { parseJsonc } = require("./jsonc");
 
 const PROFILES_DIR = ".mcp-budget";
 const PROFILES_FILE = "profiles.json";
@@ -19,6 +20,44 @@ function loadProfiles(workspaceRoot) {
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }
 
+const SLEEP_BUFFER = new Int32Array(new SharedArrayBuffer(4));
+
+/**
+ * Write a file via same-directory temp file + rename with Windows handle-lock retry.
+ */
+function writeFileAtomicWithRetry(filePath, content, maxRetries = 5) {
+  const dir = path.dirname(filePath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = `${filePath}.tmp.${process.pid}.${Date.now()}`;
+  fs.writeFileSync(tmpPath, content, "utf8");
+
+  const retryCodes = new Set(["EBUSY", "EPERM", "EACCES"]);
+  for (let attempt = 0; attempt < maxRetries; attempt += 1) {
+    try {
+      fs.renameSync(tmpPath, filePath);
+      return;
+    } catch (err) {
+      if (retryCodes.has(err.code) && attempt < maxRetries - 1) {
+        Atomics.wait(SLEEP_BUFFER, 0, 0, 50);
+        continue;
+      }
+      break;
+    }
+  }
+
+  try {
+    fs.writeFileSync(filePath, content, "utf8");
+  } finally {
+    try {
+      if (fs.existsSync(tmpPath)) {
+        fs.unlinkSync(tmpPath);
+      }
+    } catch {
+      // ignore cleanup error
+    }
+  }
+}
+
 /**
  * Save a named profile capturing the current server definitions from a target mcp.json.
  */
@@ -30,7 +69,7 @@ function saveProfile(workspaceRoot, profileName, targetConfigPath) {
     throw new Error(`Target MCP config not found: ${targetConfigPath}`);
   }
 
-  const parsed = JSON.parse(fs.readFileSync(targetConfigPath, "utf8"));
+  const parsed = parseJsonc(fs.readFileSync(targetConfigPath, "utf8"));
   const key = parsed.servers ? "servers" : parsed.mcpServers ? "mcpServers" : null;
   if (!key) {
     throw new Error("Config file has neither 'servers' nor 'mcpServers'.");
@@ -63,7 +102,7 @@ function applyProfile(workspaceRoot, profileName, targetConfigPath) {
   if (fs.existsSync(targetConfigPath)) {
     const raw = fs.readFileSync(targetConfigPath, "utf8");
     fs.writeFileSync(`${targetConfigPath}.bak`, raw, "utf8");
-    existing = JSON.parse(raw);
+    existing = parseJsonc(raw);
   } else {
     fs.mkdirSync(path.dirname(targetConfigPath), { recursive: true });
   }
@@ -71,7 +110,7 @@ function applyProfile(workspaceRoot, profileName, targetConfigPath) {
   const targetKey = existing.servers ? "servers" : existing.mcpServers ? "mcpServers" : profile.configKey || "servers";
   existing[targetKey] = profile.entries;
 
-  fs.writeFileSync(targetConfigPath, JSON.stringify(existing, null, 2) + "\n", "utf8");
+  writeFileAtomicWithRetry(targetConfigPath, JSON.stringify(existing, null, 2) + "\n");
   return {
     appliedProfile: profileName,
     targetConfigPath,
@@ -84,5 +123,6 @@ module.exports = {
   getProfilesPath,
   loadProfiles,
   saveProfile,
-  applyProfile
+  applyProfile,
+  writeFileAtomicWithRetry
 };

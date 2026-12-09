@@ -8,7 +8,7 @@
   },
   "homepage": "https://github.com/marketbrief247-pixel/mcp-budget#readme",
   "description": "Measure MCP server context token overhead, detect tool-limit bloat in VS Code & Cursor, and switch MCP profiles in one click.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "icon": "icon.png",
   "license": "MIT",
   "engines": {
