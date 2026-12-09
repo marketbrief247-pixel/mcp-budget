@@ -1,6 +1,10 @@
 const vscode = require("vscode");
+const fs = require("node:fs");
+const path = require("node:path");
 const { analyzeWorkspace, discoverConfigFiles, formatAuditMarkdown } = require("./src/analyzer");
 const { loadProfiles, saveProfile, applyProfile } = require("./src/profiles");
+const { DEFAULT_CHECKOUT_URL, loadSavedLicense, saveLicenseState, validatePolarLicenseKey } = require("./src/license");
+const { detectWorkspaceStack, exportSanitizedTeamProfiles } = require("./src/pro-rules");
 
 let statusBarItem;
 let outputChannel;
@@ -92,7 +96,78 @@ function activate(context) {
   watcher.onDidCreate(refreshStatusBar);
   watcher.onDidDelete(refreshStatusBar);
 
-  context.subscriptions.push(statusBarItem, outputChannel, showAuditCmd, saveProfileCmd, switchProfileCmd, watcher);
+  async function ensureProActive(root) {
+    const saved = loadSavedLicense(root);
+    if (saved && saved.active) return true;
+    const action = await vscode.window.showInformationMessage(
+      "This feature requires an MCP Budget Pro license key ($19 one-time).",
+      "Enter License Key",
+      "Get Pro License"
+    );
+    if (action === "Get Pro License") {
+      vscode.env.openExternal(vscode.Uri.parse(DEFAULT_CHECKOUT_URL));
+      return false;
+    }
+    if (action === "Enter License Key") {
+      await vscode.commands.executeCommand("mcpBudget.activatePro");
+      const recheck = loadSavedLicense(root);
+      return Boolean(recheck && recheck.active);
+    }
+    return false;
+  }
+
+  const activateProCmd = vscode.commands.registerCommand("mcpBudget.activatePro", async () => {
+    const root = getWorkspaceRoot();
+    if (!root) return;
+    const key = await vscode.window.showInputBox({
+      prompt: "Enter your Polar.sh MCP Budget Pro license key",
+      password: true,
+      ignoreFocusOut: true
+    });
+    if (!key) return;
+    const res = await validatePolarLicenseKey(key);
+    if (res.valid) {
+      saveLicenseState(root, { active: true, status: res.status, activatedAt: new Date().toISOString() });
+      vscode.window.showInformationMessage("MCP Budget Pro license activated!");
+    } else {
+      vscode.window.showErrorMessage(`License activation failed (${res.reason}).`);
+    }
+  });
+
+  const recommendStackCmd = vscode.commands.registerCommand("mcpBudget.recommendStackProfile", async () => {
+    const root = getWorkspaceRoot();
+    if (!root) return;
+    if (!(await ensureProActive(root))) return;
+    const rec = detectWorkspaceStack(root);
+    outputChannel.clear();
+    outputChannel.appendLine("# MCP Budget Pro — Recommended Stack Profile\n");
+    outputChannel.appendLine(`- Detected signals: ${rec.signals.join(", ") || "none"}`);
+    outputChannel.appendLine(`- Lean MCP server set: ${rec.recommendedServers.join(", ")}`);
+    outputChannel.show(true);
+  });
+
+  const exportTeamCmd = vscode.commands.registerCommand("mcpBudget.exportTeamProfiles", async () => {
+    const root = getWorkspaceRoot();
+    if (!root) return;
+    if (!(await ensureProActive(root))) return;
+    const exported = exportSanitizedTeamProfiles(root);
+    const outPath = path.join(root, ".mcp-budget", "team-profiles.json");
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, JSON.stringify(exported, null, 2) + "\n", "utf8");
+    vscode.window.showInformationMessage(`Exported sanitized team profiles to ${outPath}`);
+  });
+
+  context.subscriptions.push(
+    statusBarItem,
+    outputChannel,
+    showAuditCmd,
+    saveProfileCmd,
+    switchProfileCmd,
+    activateProCmd,
+    recommendStackCmd,
+    exportTeamCmd,
+    watcher
+  );
   refreshStatusBar();
 }
 
