@@ -6,6 +6,7 @@
   - Added atomic temp-file write + rename retry on Windows file-lock errors (`EBUSY`/`EPERM`/`EACCES`) alongside `.bak` backups when applying profiles.
   - Separated **resident context-window tokens** from **~0.1x cached-prefix billed equivalent** in the audit report, with notes on per-server tool footprint and non-English tokenizer density.
   - Added a one-click **Reload Window** action after switching MCP profiles so the MCP client applies the updated server list.
+  - Added an actionable `Next Steps` & Pro CTA section to the audit report (`formatAuditMarkdown`) and updated VS Code Marketplace install instructions.
 
 ## 0.2.0 - 2026-12-09
 - Added Pro features (optional $19 one-time license via Polar.sh, while keeping all core audit and profile switching 100% free):
