@@ -43,6 +43,8 @@ describe("MCP Budget Analyzer & Profiles", () => {
       const md = formatAuditMarkdown(report);
       assert.match(md, /# MCP Budget Audit/);
       assert.match(md, /github/);
+      assert.match(md, /MCP Budget Pro/);
+      assert.match(md, /buy\.polar\.sh/);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

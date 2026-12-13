@@ -189,7 +189,13 @@ function formatAuditMarkdown(report) {
     "> **Notes**:",
     "> - Per-server tool footprint matters as much as total tool count when models select among active tools.",
     "> - Non-English tool descriptions (e.g., Japanese or Korean) can consume 2-3x more tokens than English `chars/4` estimates.",
-    "> - After switching profiles, reload the editor window so your MCP client restarts with the updated server list."
+    "> - After switching profiles, reload the editor window so your MCP client restarts with the updated server list.",
+    "",
+    "## Next Steps",
+    report.warnings.length > 0
+      ? "- **Trim context overhead (Free)**: Run `MCP Budget: Save Current Config as Profile` and `MCP Budget: Switch Profile` to keep only the servers needed for your current task."
+      : "- **Save your baseline (Free)**: Run `MCP Budget: Save Current Config as Profile` to snapshot this lean setup before adding more servers.",
+    "- **MCP Budget Pro ($19 one-time)**: Unlock `MCP Budget Pro: Recommend Stack Profile`, `MCP Budget Pro: Export Sanitized Team Profiles`, and headless PR budget gates (`npx mcp-budget --max-tokens 25000 --max-tools 40`). Upgrade: https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI"
   );
   return lines.join("\n");
 }
