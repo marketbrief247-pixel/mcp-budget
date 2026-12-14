@@ -170,6 +170,14 @@ function formatAuditMarkdown(report) {
     ""
   ];
 
+  if (report.parseErrors && report.parseErrors.length > 0) {
+    lines.push("## Config Parse Errors", "");
+    for (const err of report.parseErrors) {
+      lines.push(`- \`${err.filePath}\`: ${err.message}`);
+    }
+    lines.push("");
+  }
+
   if (report.warnings.length > 0) {
     lines.push("## Warnings", "");
     for (const w of report.warnings) {
@@ -178,11 +186,20 @@ function formatAuditMarkdown(report) {
     lines.push("");
   }
 
-  lines.push("## Servers", "", "| Server | Source | Status | Est. Tools | Est. Tokens |", "|---|---|---|---:|---:|");
-  for (const s of report.servers) {
+  lines.push("## Servers", "");
+  if (report.servers.length === 0) {
     lines.push(
-      `| ${s.name} | ${s.sourceKind} | ${s.disabled ? "disabled" : "active"} | ${s.estimatedTools} | ~${s.estimatedTokens.toLocaleString()} |`
+      report.configFiles.length === 0
+        ? "No `.vscode/mcp.json`, `.cursor/mcp.json`, or `mcp.json` found in this workspace."
+        : "No MCP servers configured in discovered config file(s)."
     );
+  } else {
+    lines.push("| Server | Source | Status | Est. Tools | Est. Tokens |", "|---|---|---|---:|---:|");
+    for (const s of report.servers) {
+      lines.push(
+        `| ${s.name} | ${s.sourceKind} | ${s.disabled ? "disabled" : "active"} | ${s.estimatedTools} | ~${s.estimatedTokens.toLocaleString()} |`
+      );
+    }
   }
   lines.push(
     "",

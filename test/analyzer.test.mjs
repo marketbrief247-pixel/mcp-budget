@@ -147,4 +147,23 @@ describe("MCP Budget Analyzer & Profiles", () => {
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it("formats helpful guidance when no MCP config exists or JSON fails to parse", () => {
+    const root = makeTempWorkspace();
+    try {
+      const emptyReport = analyzeWorkspace(root);
+      const emptyMd = formatAuditMarkdown(emptyReport);
+      assert.match(emptyMd, /No `\.vscode\/mcp\.json`, `\.cursor\/mcp\.json`, or `mcp\.json` found/);
+
+      const vscodeDir = path.join(root, ".vscode");
+      fs.mkdirSync(vscodeDir, { recursive: true });
+      fs.writeFileSync(path.join(vscodeDir, "mcp.json"), "{ invalid json", "utf8");
+      const brokenReport = analyzeWorkspace(root);
+      assert.equal(brokenReport.parseErrors.length, 1);
+      const brokenMd = formatAuditMarkdown(brokenReport);
+      assert.match(brokenMd, /## Config Parse Errors/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
 });
