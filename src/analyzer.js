@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { parseJsonc } = require("./jsonc");
+const { detectWorkspaceStack } = require("./pro-rules");
 
 const DEFAULT_FOOTPRINTS_PATH = path.join(__dirname, "..", "data", "known-mcp-footprints.json");
 
@@ -115,6 +116,20 @@ function analyzeWorkspace(workspaceRoot, options = {}) {
   const cachedBilledTokens = Math.round(totalTokens * 0.1);
   const unknownActive = activeServers.filter((s) => !s.known);
 
+  const stackRec = detectWorkspaceStack(workspaceRoot);
+  const recSet = new Set(stackRec.recommendedServers || []);
+  const excessServers = activeServers.filter((s) => s.matchedId && !recSet.has(s.matchedId));
+  const savableTokens = excessServers.reduce((sum, s) => sum + s.estimatedTokens, 0);
+  const savableTools = excessServers.reduce((sum, s) => sum + s.estimatedTools, 0);
+  const savablePct = totalTokens > 0 ? Math.round((savableTokens / totalTokens) * 100) : 0;
+  const savingsPreview = {
+    signals: stackRec.signals || [],
+    excessServerNames: excessServers.map((s) => s.name),
+    savableTokens,
+    savableTools,
+    savablePct
+  };
+
   const warnings = [];
   if (totalTokens > tokenBudget) {
     warnings.push({
@@ -152,6 +167,7 @@ function analyzeWorkspace(workspaceRoot, options = {}) {
     cachedBilledTokens,
     tokenBudget,
     toolWarningLimit,
+    savingsPreview,
     warnings
   };
 }
@@ -212,6 +228,11 @@ function formatAuditMarkdown(report) {
     report.warnings.length > 0
       ? "- **Trim context overhead (Free)**: Run `MCP Budget: Save Current Config as Profile` and `MCP Budget: Switch Profile` to keep only the servers needed for your current task."
       : "- **Save your baseline (Free)**: Run `MCP Budget: Save Current Config as Profile` to snapshot this lean setup before adding more servers.",
+    ...(report.savingsPreview && report.savingsPreview.savableTokens > 0
+      ? [
+          `- **Personalized Savings Preview**: Based on your workspace (${report.savingsPreview.signals.length > 0 ? report.savingsPreview.signals.join(", ") : "default stack"}), disabling ${report.savingsPreview.excessServerNames.length} non-stack server(s) (${report.savingsPreview.excessServerNames.join(", ")}) could save **~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%)** and **${report.savingsPreview.savableTools} tools**.`
+        ]
+      : []),
     "- **MCP Budget Pro ($19 one-time)**: Unlock `MCP Budget Pro: Recommend Stack Profile`, `MCP Budget Pro: Export Sanitized Team Profiles`, and headless PR budget gates (`npx mcp-budget --max-tokens 25000 --max-tools 40`). Upgrade: https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI"
   );
   return lines.join("\n");

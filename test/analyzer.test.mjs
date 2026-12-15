@@ -166,4 +166,40 @@ describe("MCP Budget Analyzer & Profiles", () => {
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it("computes personalized stack savings preview and renders it in audit markdown", () => {
+    const root = makeTempWorkspace();
+    try {
+      fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ dependencies: { next: "15.0.0" } }), "utf8");
+      const vscodeDir = path.join(root, ".vscode");
+      fs.mkdirSync(vscodeDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(vscodeDir, "mcp.json"),
+        JSON.stringify({
+          servers: {
+            context7: { command: "npx", args: ["-y", "@upstash/context7-mcp"] },
+            playwright: { command: "npx", args: ["-y", "@playwright/mcp"] },
+            supabase: { command: "npx", args: ["-y", "supabase-mcp"] }
+          }
+        }),
+        "utf8"
+      );
+
+      const report = analyzeWorkspace(root);
+      assert.ok(report.savingsPreview.signals.includes("package.json"));
+      assert.deepEqual(report.savingsPreview.excessServerNames, ["playwright", "supabase"]);
+      assert.equal(report.savingsPreview.savableTokens, 9800 + 9200);
+      assert.equal(report.savingsPreview.savableTools, 24 + 22);
+      assert.equal(
+        report.savingsPreview.savablePct,
+        Math.round(((9800 + 9200) / report.totalTokens) * 100)
+      );
+
+      const md = formatAuditMarkdown(report);
+      assert.match(md, /Personalized Savings Preview/);
+      assert.match(md, /playwright, supabase/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

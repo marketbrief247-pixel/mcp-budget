@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 - 2026-12-15
+- Added personalized **Stack Savings Preview** in `MCP Budget: Show Token & Tool Audit`, calculating exact savable tokens/turn (`%`) and tool reduction based on detected workspace stack signals.
+- Added a non-intrusive once-per-session action prompt when opening an over-budget audit, offering quick access to `Save Profile (Free)` or `Auto-Trim with Pro ($19)`.
+
 ## 0.2.1 - 2026-12-09
 - Community feedback improvements:
   - Added zero-dependency JSONC parser (`src/jsonc.js`) so `.vscode/mcp.json` / `.cursor/mcp.json` files with `//` comments, `/* */` comments, and trailing commas parse cleanly without breaking URLs inside strings.
