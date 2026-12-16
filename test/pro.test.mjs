@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -183,6 +184,50 @@ describe("MCP Budget Pro Features", () => {
       assert.match(html, /MCP Budget Dashboard/);
       assert.match(html, /Upgrade to Pro \(\$19\)/);
       assert.match(html, /Personalized Stack Savings/);
+      assert.match(html, /<a href="https:\/\/buy\.polar\.sh\/test">Pro checkout<\/a>/);
+
+      const proHtml = renderDashboardHtml(
+        {
+          activeCount: 1,
+          disabledCount: 0,
+          totalTools: 4,
+          totalTokens: 1600,
+          cachedBilledTokens: 160,
+          tokenBudget: 25000,
+          toolWarningLimit: 40,
+          warnings: [],
+          servers: []
+        },
+        { isPro: true, checkoutUrl: "https://buy.polar.sh/test", savedProfiles: [] }
+      );
+      assert.match(proHtml, /PRO ACTIVE/);
+      assert.doesNotMatch(proHtml, /Pro checkout/);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("generated CI workflow script parses JSONC configs containing https URLs and comments", () => {
+    const tmp = makeTempDir();
+    try {
+      fs.mkdirSync(path.join(tmp, ".cursor"), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmp, ".cursor", "mcp.json"),
+        `{
+          // Remote SSE server URL must not be truncated by comment stripping
+          "mcpServers": {
+            "remote-docs": { "url": "https://mcp.example.com/sse" },
+            "local-git": { "command": "npx", "args": ["-y", "mcp-git"], "disabled": true, }, /* trailing comma */
+          }
+        }`,
+        "utf8"
+      );
+
+      const yaml = generateCiWorkflowYaml(25000, 40);
+      const match = yaml.match(/node -e '([\s\S]*?)'\n/);
+      assert.ok(match, "expected inline node -e script in CI workflow YAML");
+      const out = execFileSync(process.execPath, ["-e", match[1]], { cwd: tmp, encoding: "utf8" });
+      assert.match(out, /activeServers:\s*1/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

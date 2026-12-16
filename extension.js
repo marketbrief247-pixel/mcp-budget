@@ -172,6 +172,7 @@ function activate(context) {
     const res = await validatePolarLicenseKey(key);
     if (res.valid) {
       saveLicenseState(root, { active: true, status: res.status, activatedAt: new Date().toISOString() });
+      updateDashboardPanel(root);
       vscode.window.showInformationMessage("MCP Budget Pro license activated!");
     } else {
       vscode.window.showErrorMessage(`License activation failed (${res.reason}).`);

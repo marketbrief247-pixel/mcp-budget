@@ -148,7 +148,7 @@ function renderDashboardHtml(report, options = {}) {
     <thead><tr><th>Server</th><th>Source</th><th>Status</th><th class="num">Est. Tools</th><th class="num">Est. Tokens</th><th class="num">Action</th></tr></thead>
     <tbody>${serverRows}</tbody>
   </table>
-  <p class="muted" style="margin-top:12px;">Tip: Disabling/enabling creates a <code>.bak</code> backup automatically. Reload your window after config changes so your MCP client applies them. Checkout: <code>${escapeHtml(checkoutUrl)}</code></p>
+  <p class="muted" style="margin-top:12px;">Tip: Disabling/enabling creates a <code>.bak</code> backup automatically. Reload your window after config changes so your MCP client applies them.${!isPro && checkoutUrl ? ` <a href="${escapeHtml(checkoutUrl)}">Pro checkout</a>` : ""}</p>
 
   <script>
     (function () {

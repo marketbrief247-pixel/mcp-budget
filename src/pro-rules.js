@@ -194,11 +194,32 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
+            function stripJsonc(s) {
+              let out = "", q = false, esc = false, lc = false, bc = false;
+              for (let i = 0; i < s.length; i++) {
+                const c = s[i], n = s[i + 1] || "";
+                if (lc) { if (c === "\\n") { lc = false; out += c; } continue; }
+                if (bc) { if (c === "*" && n === "/") { bc = false; i++; } else if (c === "\\n") out += c; continue; }
+                if (q) { out += c; if (esc) esc = false; else if (c === "\\\\") esc = true; else if (c === "\\"") q = false; continue; }
+                if (c === "\\"") { q = true; out += c; continue; }
+                if (c === "/" && n === "/") { lc = true; i++; continue; }
+                if (c === "/" && n === "*") { bc = true; i++; continue; }
+                out += c;
+              }
+              let res = ""; q = false; esc = false;
+              for (let i = 0; i < out.length; i++) {
+                const c = out[i];
+                if (q) { res += c; if (esc) esc = false; else if (c === "\\\\") esc = true; else if (c === "\\"") q = false; continue; }
+                if (c === "\\"") { q = true; res += c; continue; }
+                if (c === ",") { let j = i + 1; while (j < out.length && /\\s/.test(out[j])) j++; if (out[j] === "}" || out[j] === "]") continue; }
+                res += c;
+              }
+              return res;
+            }
             const files = [".vscode/mcp.json", ".cursor/mcp.json", "mcp.json"].filter(f => fs.existsSync(f));
             let active = 0;
             for (const f of files) {
-              const raw = fs.readFileSync(f, "utf8").replace(/\\/\\/.*$/gm, "").replace(/,(\\s*[}\\]])/g, "$1");
-              const cfg = JSON.parse(raw);
+              const cfg = JSON.parse(stripJsonc(fs.readFileSync(f, "utf8")));
               const map = cfg.servers || cfg.mcpServers || {};
               for (const [k, v] of Object.entries(map)) {
                 if (!v || v.disabled !== true) active++;
