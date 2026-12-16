@@ -119,10 +119,42 @@ function applyProfile(workspaceRoot, profileName, targetConfigPath) {
   };
 }
 
+/**
+ * Toggle a single server's `disabled` flag inside targetConfigPath with .bak backup & atomic write.
+ */
+function toggleServerDisabled(targetConfigPath, serverName) {
+  if (!fs.existsSync(targetConfigPath)) {
+    throw new Error(`Target MCP config not found: ${targetConfigPath}`);
+  }
+  const raw = fs.readFileSync(targetConfigPath, "utf8");
+  fs.writeFileSync(`${targetConfigPath}.bak`, raw, "utf8");
+  const parsed = parseJsonc(raw);
+  const key = parsed.servers ? "servers" : parsed.mcpServers ? "mcpServers" : null;
+  if (!key || !parsed[key][serverName]) {
+    throw new Error(`Server '${serverName}' not found in ${targetConfigPath}`);
+  }
+
+  const nextDisabled = !Boolean(parsed[key][serverName].disabled === true);
+  if (nextDisabled) {
+    parsed[key][serverName].disabled = true;
+  } else {
+    delete parsed[key][serverName].disabled;
+  }
+
+  writeFileAtomicWithRetry(targetConfigPath, JSON.stringify(parsed, null, 2) + "\n");
+  return {
+    serverName,
+    disabled: nextDisabled,
+    targetConfigPath,
+    backupPath: `${targetConfigPath}.bak`
+  };
+}
+
 module.exports = {
   getProfilesPath,
   loadProfiles,
   saveProfile,
   applyProfile,
+  toggleServerDisabled,
   writeFileAtomicWithRetry
 };

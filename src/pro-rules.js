@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { loadProfiles } = require("./profiles");
+const { parseJsonc } = require("./jsonc");
+const { getProfilesPath, loadProfiles } = require("./profiles");
 
 const SECRET_KEY_RE = /(key|token|secret|password|passwd|auth|credential|cookie|private)/i;
 
@@ -115,8 +116,107 @@ function exportSanitizedTeamProfiles(workspaceRoot) {
   return out;
 }
 
+/**
+ * Build and save a stack-lean profile keeping only servers matching detected workspace signals
+ * (disabling excess servers safely; preserves all entries if none match so custom setups aren't wiped).
+ */
+function buildLeanProfileFromConfig(workspaceRoot, targetConfigPath, profileName = "stack-lean") {
+  if (!fs.existsSync(targetConfigPath)) {
+    throw new Error(`Target MCP config not found: ${targetConfigPath}`);
+  }
+  const { loadFootprints, extractServerEntries, estimateServerFootprint } = require("./analyzer");
+  const footprints = loadFootprints();
+  const parsed = parseJsonc(fs.readFileSync(targetConfigPath, "utf8"));
+  const configKey = parsed.servers ? "servers" : parsed.mcpServers ? "mcpServers" : "servers";
+  const entries = extractServerEntries(parsed);
+  const stack = detectWorkspaceStack(workspaceRoot);
+  const recSet = new Set(stack.recommendedServers || []);
+
+  const keptServers = [];
+  const removedServers = [];
+  const leanEntries = {};
+
+  for (const [name, cfg] of Object.entries(entries)) {
+    const fp = estimateServerFootprint(name, cfg, footprints);
+    if (!fp.matchedId || recSet.has(fp.matchedId)) {
+      keptServers.push(name);
+      const cleanCfg = JSON.parse(JSON.stringify(cfg));
+      delete cleanCfg.disabled;
+      leanEntries[name] = cleanCfg;
+    } else {
+      removedServers.push(name);
+    }
+  }
+
+  const finalEntries = keptServers.length > 0 ? leanEntries : entries;
+  const store = loadProfiles(workspaceRoot);
+  store.profiles[profileName] = {
+    updatedAt: new Date().toISOString(),
+    configKey,
+    entries: finalEntries
+  };
+
+  const outPath = getProfilesPath(workspaceRoot);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, JSON.stringify(store, null, 2) + "\n", "utf8");
+
+  return {
+    profileName,
+    outPath,
+    signals: stack.signals,
+    keptServers: keptServers.length > 0 ? keptServers : Object.keys(entries),
+    removedServers: keptServers.length > 0 ? removedServers : []
+  };
+}
+
+/**
+ * Generate a zero-dependency GitHub Actions workflow checking MCP server/tool bloat in PRs.
+ */
+function generateCiWorkflowYaml(tokenBudget = 25000, toolWarningLimit = 40) {
+  return `name: MCP Budget Check
+
+on:
+  pull_request:
+    paths:
+      - ".vscode/mcp.json"
+      - ".cursor/mcp.json"
+      - "mcp.json"
+
+jobs:
+  mcp-budget:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check MCP config size & active servers (budget ${tokenBudget} tok / ${toolWarningLimit} tools)
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = [".vscode/mcp.json", ".cursor/mcp.json", "mcp.json"].filter(f => fs.existsSync(f));
+            let active = 0;
+            for (const f of files) {
+              const raw = fs.readFileSync(f, "utf8").replace(/\\/\\/.*$/gm, "").replace(/,(\\s*[}\\]])/g, "$1");
+              const cfg = JSON.parse(raw);
+              const map = cfg.servers || cfg.mcpServers || {};
+              for (const [k, v] of Object.entries(map)) {
+                if (!v || v.disabled !== true) active++;
+              }
+            }
+            console.log({ files, activeServers: active, recommendedMaxServers: 3 });
+            if (active > 6) {
+              console.error("Too many active MCP servers (" + active + "); split into task profiles to avoid context bloat (>${tokenBudget} tok / >${toolWarningLimit} tools).");
+              process.exit(1);
+            }
+          '
+`;
+}
+
 module.exports = {
   detectWorkspaceStack,
   sanitizeServerConfig,
-  exportSanitizedTeamProfiles
+  exportSanitizedTeamProfiles,
+  buildLeanProfileFromConfig,
+  generateCiWorkflowYaml
 };

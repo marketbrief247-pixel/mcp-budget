@@ -2,12 +2,19 @@ const vscode = require("vscode");
 const fs = require("node:fs");
 const path = require("node:path");
 const { analyzeWorkspace, discoverConfigFiles, formatAuditMarkdown } = require("./src/analyzer");
-const { loadProfiles, saveProfile, applyProfile } = require("./src/profiles");
+const { loadProfiles, saveProfile, applyProfile, toggleServerDisabled } = require("./src/profiles");
 const { DEFAULT_CHECKOUT_URL, loadSavedLicense, saveLicenseState, validatePolarLicenseKey } = require("./src/license");
-const { detectWorkspaceStack, exportSanitizedTeamProfiles } = require("./src/pro-rules");
+const {
+  detectWorkspaceStack,
+  exportSanitizedTeamProfiles,
+  buildLeanProfileFromConfig,
+  generateCiWorkflowYaml
+} = require("./src/pro-rules");
+const { renderDashboardHtml } = require("./src/webview");
 
 let statusBarItem;
 let outputChannel;
+let dashboardPanel;
 let nudgedThisSession = false;
 
 function getWorkspaceRoot() {
@@ -40,7 +47,19 @@ function refreshStatusBar() {
 function activate(context) {
   outputChannel = vscode.window.createOutputChannel("MCP Budget");
   statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
-  statusBarItem.command = "mcpBudget.showAudit";
+  statusBarItem.command = "mcpBudget.openDashboard";
+
+  function updateDashboardPanel(root) {
+    if (!dashboardPanel || !root) return;
+    const report = analyzeWorkspace(root, getSettings());
+    const saved = loadSavedLicense(root);
+    const profilesStore = loadProfiles(root);
+    dashboardPanel.webview.html = renderDashboardHtml(report, {
+      isPro: Boolean(saved && saved.active),
+      checkoutUrl: DEFAULT_CHECKOUT_URL,
+      savedProfiles: Object.keys(profilesStore.profiles || {})
+    });
+  }
 
   const showAuditCmd = vscode.commands.registerCommand("mcpBudget.showAudit", () => {
     const root = getWorkspaceRoot();
@@ -163,12 +182,96 @@ function activate(context) {
     const root = getWorkspaceRoot();
     if (!root) return;
     if (!(await ensureProActive(root))) return;
+    const configs = discoverConfigFiles(root);
+    if (configs.length > 0) {
+      const built = buildLeanProfileFromConfig(root, configs[0].filePath, "stack-lean");
+      updateDashboardPanel(root);
+      const choice = await vscode.window.showInformationMessage(
+        `Saved '${built.profileName}' profile (${built.keptServers.length} kept, ${built.removedServers.length} trimmed).`,
+        "Apply 'stack-lean' Now"
+      );
+      if (choice === "Apply 'stack-lean' Now") {
+        applyProfile(root, built.profileName, configs[0].filePath);
+        refreshStatusBar();
+        updateDashboardPanel(root);
+      }
+      return;
+    }
     const rec = detectWorkspaceStack(root);
     outputChannel.clear();
     outputChannel.appendLine("# MCP Budget Pro — Recommended Stack Profile\n");
     outputChannel.appendLine(`- Detected signals: ${rec.signals.join(", ") || "none"}`);
     outputChannel.appendLine(`- Lean MCP server set: ${rec.recommendedServers.join(", ")}`);
     outputChannel.show(true);
+  });
+
+  const generateCiCmd = vscode.commands.registerCommand("mcpBudget.generateCiWorkflow", async () => {
+    const root = getWorkspaceRoot();
+    if (!root) return;
+    if (!(await ensureProActive(root))) return;
+    const settings = getSettings();
+    const outPath = path.join(root, ".github", "workflows", "mcp-budget-check.yml");
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, generateCiWorkflowYaml(settings.tokenBudget, settings.toolWarningLimit), "utf8");
+    vscode.window.showInformationMessage(`Created CI budget workflow at ${outPath}`);
+  });
+
+  const openDashboardCmd = vscode.commands.registerCommand("mcpBudget.openDashboard", () => {
+    const root = getWorkspaceRoot();
+    if (!root) {
+      vscode.window.showInformationMessage("Open a workspace folder to inspect MCP Budget.");
+      return;
+    }
+    if (dashboardPanel) {
+      dashboardPanel.reveal(vscode.ViewColumn.One);
+      updateDashboardPanel(root);
+      return;
+    }
+    dashboardPanel = vscode.window.createWebviewPanel(
+      "mcpBudgetDashboard",
+      "MCP Budget Dashboard",
+      vscode.ViewColumn.One,
+      { enableScripts: true }
+    );
+    dashboardPanel.onDidDispose(() => {
+      dashboardPanel = null;
+    });
+    dashboardPanel.webview.onDidReceiveMessage(async (msg) => {
+      if (!msg || !msg.command) return;
+      if (msg.command === "toggleServer" && msg.filePath && msg.serverName) {
+        const res = toggleServerDisabled(msg.filePath, msg.serverName);
+        refreshStatusBar();
+        updateDashboardPanel(root);
+        const reload = await vscode.window.showInformationMessage(
+          `${res.serverName} is now ${res.disabled ? "disabled" : "enabled"} (.bak saved). Reload window to apply in MCP client.`,
+          "Reload Window"
+        );
+        if (reload === "Reload Window") {
+          await vscode.commands.executeCommand("workbench.action.reloadWindow");
+        }
+      } else if (msg.command === "saveProfile") {
+        await vscode.commands.executeCommand("mcpBudget.saveCurrentProfile");
+        updateDashboardPanel(root);
+      } else if (msg.command === "switchProfile") {
+        await vscode.commands.executeCommand("mcpBudget.switchProfile");
+        updateDashboardPanel(root);
+      } else if (msg.command === "recommendStack") {
+        await vscode.commands.executeCommand("mcpBudget.recommendStackProfile");
+      } else if (msg.command === "generateCi") {
+        await vscode.commands.executeCommand("mcpBudget.generateCiWorkflow");
+      } else if (msg.command === "exportTeam") {
+        await vscode.commands.executeCommand("mcpBudget.exportTeamProfiles");
+      } else if (msg.command === "openCheckout") {
+        vscode.env.openExternal(vscode.Uri.parse(DEFAULT_CHECKOUT_URL));
+      } else if (msg.command === "activatePro") {
+        await vscode.commands.executeCommand("mcpBudget.activatePro");
+        updateDashboardPanel(root);
+      } else if (msg.command === "refresh") {
+        refreshStatusBar();
+        updateDashboardPanel(root);
+      }
+    });
+    updateDashboardPanel(root);
   });
 
   const exportTeamCmd = vscode.commands.registerCommand("mcpBudget.exportTeamProfiles", async () => {
@@ -185,11 +288,13 @@ function activate(context) {
   context.subscriptions.push(
     statusBarItem,
     outputChannel,
+    openDashboardCmd,
     showAuditCmd,
     saveProfileCmd,
     switchProfileCmd,
     activateProCmd,
     recommendStackCmd,
+    generateCiCmd,
     exportTeamCmd,
     watcher
   );

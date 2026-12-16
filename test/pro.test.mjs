@@ -7,8 +7,15 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { validatePolarLicenseKey, saveLicenseState, loadSavedLicense } = require("../src/license.js");
-const { detectWorkspaceStack, sanitizeServerConfig, exportSanitizedTeamProfiles } = require("../src/pro-rules.js");
-const { saveProfile } = require("../src/profiles.js");
+const {
+  detectWorkspaceStack,
+  sanitizeServerConfig,
+  exportSanitizedTeamProfiles,
+  buildLeanProfileFromConfig,
+  generateCiWorkflowYaml
+} = require("../src/pro-rules.js");
+const { saveProfile, toggleServerDisabled } = require("../src/profiles.js");
+const { renderDashboardHtml } = require("../src/webview.js");
 const { runCli } = require("../bin/mcp-budget-cli.js");
 
 function makeTempDir() {
@@ -122,6 +129,60 @@ describe("MCP Budget Pro Features", () => {
 
       const passCode = runCli(["--root", tmp, "--max-tokens", "50000", "--max-tools", "100"]);
       assert.equal(passCode, 0);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("toggles server disabled state, builds stack-lean profile, generates CI YAML, and renders Webview HTML", () => {
+    const tmp = makeTempDir();
+    try {
+      fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ dependencies: { next: "15.0.0" } }), "utf8");
+      fs.mkdirSync(path.join(tmp, ".vscode"), { recursive: true });
+      const mcpPath = path.join(tmp, ".vscode", "mcp.json");
+      fs.writeFileSync(
+        mcpPath,
+        JSON.stringify({
+          servers: {
+            context7: { command: "npx", args: ["-y", "@upstash/context7-mcp"] },
+            playwright: { command: "npx", args: ["-y", "@playwright/mcp"] }
+          }
+        }),
+        "utf8"
+      );
+
+      const t1 = toggleServerDisabled(mcpPath, "playwright");
+      assert.equal(t1.disabled, true);
+      assert.ok(fs.existsSync(`${mcpPath}.bak`));
+
+      const built = buildLeanProfileFromConfig(tmp, mcpPath, "stack-lean");
+      assert.deepEqual(built.keptServers, ["context7"]);
+      assert.deepEqual(built.removedServers, ["playwright"]);
+
+      const ciYaml = generateCiWorkflowYaml(25000, 40);
+      assert.match(ciYaml, /MCP Budget Check/);
+      assert.match(ciYaml, /25000 tok \/ 40 tools/);
+
+      const html = renderDashboardHtml(
+        {
+          activeCount: 1,
+          disabledCount: 1,
+          totalTools: 4,
+          totalTokens: 1600,
+          cachedBilledTokens: 160,
+          tokenBudget: 25000,
+          toolWarningLimit: 40,
+          warnings: [],
+          savingsPreview: { signals: ["package.json"], excessServerNames: ["playwright"], savableTokens: 9800, savableTools: 24, savablePct: 86 },
+          servers: [
+            { name: "context7", sourceKind: "vscode", sourceFile: mcpPath, disabled: false, known: true, estimatedTools: 4, estimatedTokens: 1600 }
+          ]
+        },
+        { isPro: false, checkoutUrl: "https://buy.polar.sh/test", savedProfiles: ["stack-lean"] }
+      );
+      assert.match(html, /MCP Budget Dashboard/);
+      assert.match(html, /Upgrade to Pro \(\$19\)/);
+      assert.match(html, /Personalized Stack Savings/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

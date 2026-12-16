@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 2026-12-16
+- Added **Interactive Webview Dashboard** (`MCP Budget: Open Interactive Dashboard`, triggered on status bar click) with live token/tool budget gauges, per-server Enable/Disable toggles (`.bak`-safe + atomic write), and direct Pro upgrade/activation controls.
+- Upgraded `MCP Budget Pro: Recommend Stack Profile` to automatically build and save a ready-to-apply `stack-lean` profile matched to workspace stack signals.
+- Added `MCP Budget Pro: Generate CI Budget Workflow` to scaffold `.github/workflows/mcp-budget-check.yml` for pull request bloat checks.
+- Updated `README.md` with a clear Free vs. Pro ($19 one-time) comparison table and Polar.sh checkout CTA.
+
 ## 0.2.2 - 2026-12-15
 - Added personalized **Stack Savings Preview** in `MCP Budget: Show Token & Tool Audit`, calculating exact savable tokens/turn (`%`) and tool reduction based on detected workspace stack signals.
 - Added a non-intrusive once-per-session action prompt when opening an over-budget audit, offering quick access to `Save Profile (Free)` or `Auto-Trim with Pro ($19)`.
