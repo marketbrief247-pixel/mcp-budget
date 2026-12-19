@@ -50,11 +50,18 @@ function renderDashboardHtml(report, options = {}) {
           .join("\n")
       : `<tr><td colspan="6" class="muted">No <code>.vscode/mcp.json</code> or <code>.cursor/mcp.json</code> servers found in workspace.</td></tr>`;
 
+  const proHeadline =
+    savings && savings.savableTokens > 0
+      ? `Trim ~${savings.savableTokens.toLocaleString()} tokens/turn (-${savings.savablePct}%) in 1 click — MCP Budget Pro ($19 One-Time)`
+      : report.warnings && report.warnings.length > 0
+        ? `Budget Exceeded (~${report.totalTokens.toLocaleString()} tokens / ${report.totalTools} tools) — Automate Fixes with Pro ($19 One-Time)`
+        : "Upgrade to MCP Budget Pro — $19 One-Time";
+
   const proCtaBlock = isPro
     ? `<div class="pro-header"><span class="badge-pro">PRO ACTIVE</span> Team &amp; CI automation unlocked</div>`
     : `<div class="pro-upsell">
         <div>
-          <strong>Upgrade to MCP Budget Pro — $19 One-Time</strong>
+          <strong>${proHeadline}</strong>
           <div class="muted">Lifetime license (up to 5 devices). Unlocks 1-click lean stack profile generation, PR CI bloat gates, and secret-stripped team profile exports.</div>
         </div>
         <div class="btn-row">
