@@ -15,9 +15,9 @@ Stop silently burning **30,000–50,000+ context tokens** every turn on idle MCP
 - **Cursor / Windsurf / Open VSX**: Install from [Open VSX Registry](https://open-vsx.org/extension/marketbrief247-pixel/mcp-budget)
 - **Manual `.vsix`**: Download from [GitHub Releases](https://github.com/marketbrief247-pixel/mcp-budget/releases) and run `code --install-extension mcp-budget-*.vsix`.
 
-## Free vs. Pro ($19 One-Time)
+## Free vs. Pro ($9 Launch · reg. $19 One-Time)
 
-| Capability | Free (100% Local) | Pro ($19 One-Time · 5 Devices) |
+| Capability | Free (100% Local) | Pro ($9 Launch · reg. $19 · 5 Devices) |
 |---|---|---|
 | Live status bar footprint + Interactive Dashboard | Included | Included |
 | 41-server catalog & JSONC config support (`.vscode`/`.cursor`) | Included | Included |
@@ -28,7 +28,7 @@ Stop silently burning **30,000–50,000+ context tokens** every turn on idle MCP
 | Generate GitHub Actions PR budget check (`.github/workflows/mcp-budget-check.yml`) | — | **Included** |
 | Export secret-stripped `.mcp-budget/team-profiles.json` for Git | — | **Included** |
 
-**[Upgrade to MCP Budget Pro ($19 one-time via Polar.sh)](https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI)** — *No subscription: cutting 30,000+ idle schema tokens/turn pays back $19 in days on frontier models.*
+**[Upgrade to MCP Budget Pro ($9 Launch · reg. $19 via Polar.sh)](https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI)** — *Limited launch offer, no subscription: cutting 30,000+ idle schema tokens/turn pays back $9 in days on frontier models.*
 
 ## Key Highlights
 - **Interactive Dashboard**: Click the `MCP:` status bar item to open visual token/tool gauges, toggle individual servers on/off safely, and switch profiles in one click.

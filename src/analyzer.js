@@ -233,7 +233,7 @@ function formatAuditMarkdown(report) {
           `- **Personalized Savings Preview**: Based on your workspace (${report.savingsPreview.signals.length > 0 ? report.savingsPreview.signals.join(", ") : "default stack"}), disabling ${report.savingsPreview.excessServerNames.length} non-stack server(s) (${report.savingsPreview.excessServerNames.join(", ")}) could save **~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%)** and **${report.savingsPreview.savableTools} tools**.`
         ]
       : []),
-    "- **MCP Budget Pro ($19 one-time)**: Unlock `MCP Budget Pro: Recommend Stack Profile`, `MCP Budget Pro: Export Sanitized Team Profiles`, and headless PR budget gates (`npx mcp-budget --max-tokens 25000 --max-tools 40`). Upgrade: https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI"
+    "- **MCP Budget Pro ($9 Launch · reg. $19 one-time)**: Unlock `MCP Budget Pro: Recommend Stack Profile`, `MCP Budget Pro: Export Sanitized Team Profiles`, and headless PR budget gates (`npx mcp-budget --max-tokens 25000 --max-tools 40`). Upgrade: https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI"
   );
   return lines.join("\n");
 }

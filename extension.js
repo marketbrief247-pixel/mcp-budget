@@ -81,11 +81,11 @@ function activate(context) {
           ? `MCP Budget: You could trim ~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%) by disabling ${report.savingsPreview.excessServerNames.length} unused server(s).`
           : `MCP Budget: Active MCP schemas use ~${report.totalTokens.toLocaleString()} tokens/turn (${report.totalTools} tools).`;
       vscode.window
-        .showInformationMessage(msg, "Save Profile (Free)", "Auto-Trim with Pro ($19)")
+        .showInformationMessage(msg, "Save Profile (Free)", "Auto-Trim with Pro ($9)")
         .then((choice) => {
           if (choice === "Save Profile (Free)") {
             vscode.commands.executeCommand("mcpBudget.saveCurrentProfile");
-          } else if (choice === "Auto-Trim with Pro ($19)") {
+          } else if (choice === "Auto-Trim with Pro ($9)") {
             vscode.env.openExternal(vscode.Uri.parse(DEFAULT_CHECKOUT_URL));
           }
         });
@@ -144,7 +144,7 @@ function activate(context) {
     const saved = loadSavedLicense(root);
     if (saved && saved.active) return true;
     const action = await vscode.window.showInformationMessage(
-      "This feature requires an MCP Budget Pro license key ($19 one-time).",
+      "This feature requires an MCP Budget Pro license key ($9 Launch · reg. $19 one-time).",
       "Enter License Key",
       "Get Pro License"
     );

@@ -182,8 +182,8 @@ describe("MCP Budget Pro Features", () => {
         { isPro: false, checkoutUrl: "https://buy.polar.sh/test", savedProfiles: ["stack-lean"] }
       );
       assert.match(html, /MCP Budget Dashboard/);
-      assert.match(html, /Trim ~9,800 tokens\/turn \(-86%\) in 1 click — MCP Budget Pro \(\$19 One-Time\)/);
-      assert.match(html, /Upgrade to Pro \(\$19\)/);
+      assert.match(html, /Trim ~9,800 tokens\/turn \(-86%\) in 1 click — MCP Budget Pro \(\$9 Launch · reg\. \$19\)/);
+      assert.match(html, /Upgrade to Pro \(\$9\)/);
       assert.match(html, /Personalized Stack Savings/);
       assert.match(html, /<a href="https:\/\/buy\.polar\.sh\/test">Pro checkout<\/a>/);
 
@@ -201,7 +201,7 @@ describe("MCP Budget Pro Features", () => {
         },
         { isPro: false, checkoutUrl: "https://buy.polar.sh/test", savedProfiles: [] }
       );
-      assert.match(budgetExceededHtml, /Budget Exceeded \(~31,000 tokens \/ 52 tools\) — Automate Fixes with Pro \(\$19 One-Time\)/);
+      assert.match(budgetExceededHtml, /Budget Exceeded \(~31,000 tokens \/ 52 tools\) — Automate Fixes with Pro \(\$9 Launch · reg\. \$19\)/);
 
       const proHtml = renderDashboardHtml(
         {

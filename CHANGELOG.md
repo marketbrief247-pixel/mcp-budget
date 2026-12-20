@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 - 2026-12-20
+- Added value-moment Pro upgrade headlines showing personalized savable tokens/turn (`%`) or exceeded budget totals directly inside the Webview dashboard.
+- Updated Pro CTA copy and README for the limited **$9 Launch Price (reg. $19, one-time · 5 devices)** offer on Polar.sh.
+- Fixed CI workflow JSONC comment stripping so remote server URLs containing `https://` are preserved.
+
 ## 0.3.0 - 2026-12-16
 - Added **Interactive Webview Dashboard** (`MCP Budget: Open Interactive Dashboard`, triggered on status bar click) with live token/tool budget gauges, per-server Enable/Disable toggles (`.bak`-safe + atomic write), and direct Pro upgrade/activation controls.
 - Upgraded `MCP Budget Pro: Recommend Stack Profile` to automatically build and save a ready-to-apply `stack-lean` profile matched to workspace stack signals.

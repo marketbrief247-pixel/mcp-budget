@@ -52,20 +52,20 @@ function renderDashboardHtml(report, options = {}) {
 
   const proHeadline =
     savings && savings.savableTokens > 0
-      ? `Trim ~${savings.savableTokens.toLocaleString()} tokens/turn (-${savings.savablePct}%) in 1 click — MCP Budget Pro ($19 One-Time)`
+      ? `Trim ~${savings.savableTokens.toLocaleString()} tokens/turn (-${savings.savablePct}%) in 1 click — MCP Budget Pro ($9 Launch · reg. $19)`
       : report.warnings && report.warnings.length > 0
-        ? `Budget Exceeded (~${report.totalTokens.toLocaleString()} tokens / ${report.totalTools} tools) — Automate Fixes with Pro ($19 One-Time)`
-        : "Upgrade to MCP Budget Pro — $19 One-Time";
+        ? `Budget Exceeded (~${report.totalTokens.toLocaleString()} tokens / ${report.totalTools} tools) — Automate Fixes with Pro ($9 Launch · reg. $19)`
+        : "Upgrade to MCP Budget Pro — $9 Launch (reg. $19 One-Time)";
 
   const proCtaBlock = isPro
     ? `<div class="pro-header"><span class="badge-pro">PRO ACTIVE</span> Team &amp; CI automation unlocked</div>`
     : `<div class="pro-upsell">
         <div>
           <strong>${proHeadline}</strong>
-          <div class="muted">One-time payment (no subscription · 5 devices). Cutting 30k+ idle schema tokens/turn pays back $19 in days and unlocks 1-click lean stack profiles, PR CI bloat gates, and secret-stripped team exports.</div>
+          <div class="muted">Limited launch price: one-time $9 (reg. $19, no subscription · 5 devices). Cutting 30k+ idle schema tokens/turn pays back $9 in days and unlocks 1-click lean stack profiles, PR CI bloat gates, and secret-stripped team exports.</div>
         </div>
         <div class="btn-row">
-          <button class="btn-primary" data-cmd="openCheckout">Upgrade to Pro ($19)</button>
+          <button class="btn-primary" data-cmd="openCheckout">Upgrade to Pro ($9)</button>
           <button class="btn-secondary" data-cmd="activatePro">Enter License Key</button>
         </div>
       </div>`;
