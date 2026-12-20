@@ -28,7 +28,7 @@ Stop silently burning **30,000–50,000+ context tokens** every turn on idle MCP
 | Generate GitHub Actions PR budget check (`.github/workflows/mcp-budget-check.yml`) | — | **Included** |
 | Export secret-stripped `.mcp-budget/team-profiles.json` for Git | — | **Included** |
 
-**[Upgrade to MCP Budget Pro ($19 one-time via Polar.sh)](https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI)**
+**[Upgrade to MCP Budget Pro ($19 one-time via Polar.sh)](https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI)** — *No subscription: cutting 30,000+ idle schema tokens/turn pays back $19 in days on frontier models.*
 
 ## Key Highlights
 - **Interactive Dashboard**: Click the `MCP:` status bar item to open visual token/tool gauges, toggle individual servers on/off safely, and switch profiles in one click.

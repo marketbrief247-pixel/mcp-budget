@@ -62,7 +62,7 @@ function renderDashboardHtml(report, options = {}) {
     : `<div class="pro-upsell">
         <div>
           <strong>${proHeadline}</strong>
-          <div class="muted">Lifetime license (up to 5 devices). Unlocks 1-click lean stack profile generation, PR CI bloat gates, and secret-stripped team profile exports.</div>
+          <div class="muted">One-time payment (no subscription · 5 devices). Cutting 30k+ idle schema tokens/turn pays back $19 in days and unlocks 1-click lean stack profiles, PR CI bloat gates, and secret-stripped team exports.</div>
         </div>
         <div class="btn-row">
           <button class="btn-primary" data-cmd="openCheckout">Upgrade to Pro ($19)</button>
