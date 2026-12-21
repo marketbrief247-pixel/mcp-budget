@@ -182,7 +182,7 @@ describe("MCP Budget Pro Features", () => {
         { isPro: false, checkoutUrl: "https://buy.polar.sh/test", savedProfiles: ["stack-lean"] }
       );
       assert.match(html, /MCP Budget Dashboard/);
-      assert.match(html, /Trim ~9,800 tokens\/turn \(-86%\) in 1 click — MCP Budget Pro \(\$9 Launch · reg\. \$19\)/);
+      assert.match(html, /Save est\. ~\$6\.47–\$64\.68\/mo \(~9,800 tok\/turn\) — Pro \$9 Launch \(reg\. \$19\)/);
       assert.match(html, /Upgrade to Pro \(\$9\)/);
       assert.match(html, /Personalized Stack Savings/);
       assert.match(html, /<a href="https:\/\/buy\.polar\.sh\/test">Pro checkout<\/a>/);

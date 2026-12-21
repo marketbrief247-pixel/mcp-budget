@@ -20,10 +20,16 @@ function renderDashboardHtml(report, options = {}) {
   const cachedTok = report.cachedBilledTokens ?? Math.round(report.totalTokens * 0.1);
 
   const savings = report.savingsPreview;
+  const cachedUsd = savings && typeof savings.estMonthlyCachedUsd === "number"
+    ? savings.estMonthlyCachedUsd
+    : Number((((savings ? savings.savableTokens : 0) * 2200) / 1_000_000 * 0.3).toFixed(2));
+  const uncachedUsd = savings && typeof savings.estMonthlyUncachedUsd === "number"
+    ? savings.estMonthlyUncachedUsd
+    : Number((((savings ? savings.savableTokens : 0) * 2200) / 1_000_000 * 3.0).toFixed(2));
   const savingsBanner =
     savings && savings.savableTokens > 0
       ? `<div class="savings-box">
-          <strong>Personalized Stack Savings:</strong> Based on your workspace (<code>${escapeHtml((savings.signals || []).join(", ") || "default")}</code>), disabling <strong>${savings.excessServerNames.length}</strong> non-stack server(s) (<code>${escapeHtml(savings.excessServerNames.join(", "))}</code>) saves <strong>~${savings.savableTokens.toLocaleString()} tokens/turn (-${savings.savablePct}%)</strong> and <strong>${savings.savableTools} tools</strong>.
+          <strong>Personalized Stack Savings:</strong> Based on your workspace (<code>${escapeHtml((savings.signals || []).join(", ") || "default")}</code>), disabling <strong>${savings.excessServerNames.length}</strong> non-stack server(s) (<code>${escapeHtml(savings.excessServerNames.join(", "))}</code>) saves <strong>~${savings.savableTokens.toLocaleString()} tokens/turn (-${savings.savablePct}%)</strong> and <strong>${savings.savableTools} tools</strong> — est. <strong>~$${cachedUsd.toFixed(2)}/mo</strong> (cached ~0.1x) to <strong>~$${uncachedUsd.toFixed(2)}/mo</strong> (uncached) at 2,200 turns/mo ($3/1M input).
         </div>`
       : "";
 
@@ -52,7 +58,7 @@ function renderDashboardHtml(report, options = {}) {
 
   const proHeadline =
     savings && savings.savableTokens > 0
-      ? `Trim ~${savings.savableTokens.toLocaleString()} tokens/turn (-${savings.savablePct}%) in 1 click — MCP Budget Pro ($9 Launch · reg. $19)`
+      ? `Save est. ~$${cachedUsd.toFixed(2)}–$${uncachedUsd.toFixed(2)}/mo (~${savings.savableTokens.toLocaleString()} tok/turn) — Pro $9 Launch (reg. $19)`
       : report.warnings && report.warnings.length > 0
         ? `Budget Exceeded (~${report.totalTokens.toLocaleString()} tokens / ${report.totalTools} tools) — Automate Fixes with Pro ($9 Launch · reg. $19)`
         : "Upgrade to MCP Budget Pro — $9 Launch (reg. $19 One-Time)";
@@ -62,7 +68,7 @@ function renderDashboardHtml(report, options = {}) {
     : `<div class="pro-upsell">
         <div>
           <strong>${proHeadline}</strong>
-          <div class="muted">Limited launch price: one-time $9 (reg. $19, no subscription · 5 devices). Cutting 30k+ idle schema tokens/turn pays back $9 in days and unlocks 1-click lean stack profiles, PR CI bloat gates, and secret-stripped team exports.</div>
+          <div class="muted">One-time $9 launch price (reg. $19, no subscription · 5 devices). Unlocks immediately via Polar.sh license key: 1-click lean stack profiles, PR CI bloat gates, and secret-stripped team exports.</div>
         </div>
         <div class="btn-row">
           <button class="btn-primary" data-cmd="openCheckout">Upgrade to Pro ($9)</button>

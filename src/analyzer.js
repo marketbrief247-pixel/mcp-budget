@@ -122,12 +122,18 @@ function analyzeWorkspace(workspaceRoot, options = {}) {
   const savableTokens = excessServers.reduce((sum, s) => sum + s.estimatedTokens, 0);
   const savableTools = excessServers.reduce((sum, s) => sum + s.estimatedTools, 0);
   const savablePct = totalTokens > 0 ? Math.round((savableTokens / totalTokens) * 100) : 0;
+  // Conservative monthly API cost estimate: 2,200 turns/mo (100 turns x 22 workdays)
+  // Cached prefix (~0.1x) at $0.30/1M vs uncached at $3.00/1M input tokens.
+  const estMonthlyCachedUsd = Number(((savableTokens * 2200) / 1_000_000 * 0.3).toFixed(2));
+  const estMonthlyUncachedUsd = Number(((savableTokens * 2200) / 1_000_000 * 3.0).toFixed(2));
   const savingsPreview = {
     signals: stackRec.signals || [],
     excessServerNames: excessServers.map((s) => s.name),
     savableTokens,
     savableTools,
-    savablePct
+    savablePct,
+    estMonthlyCachedUsd,
+    estMonthlyUncachedUsd
   };
 
   const warnings = [];
@@ -230,7 +236,7 @@ function formatAuditMarkdown(report) {
       : "- **Save your baseline (Free)**: Run `MCP Budget: Save Current Config as Profile` to snapshot this lean setup before adding more servers.",
     ...(report.savingsPreview && report.savingsPreview.savableTokens > 0
       ? [
-          `- **Personalized Savings Preview**: Based on your workspace (${report.savingsPreview.signals.length > 0 ? report.savingsPreview.signals.join(", ") : "default stack"}), disabling ${report.savingsPreview.excessServerNames.length} non-stack server(s) (${report.savingsPreview.excessServerNames.join(", ")}) could save **~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%)** and **${report.savingsPreview.savableTools} tools**.`
+          `- **Personalized Savings Preview**: Based on your workspace (${report.savingsPreview.signals.length > 0 ? report.savingsPreview.signals.join(", ") : "default stack"}), disabling ${report.savingsPreview.excessServerNames.length} non-stack server(s) (${report.savingsPreview.excessServerNames.join(", ")}) could save **~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%)** and **${report.savingsPreview.savableTools} tools** — est. **~$${report.savingsPreview.estMonthlyCachedUsd.toFixed(2)}/mo** cached (~0.1x) to **~$${report.savingsPreview.estMonthlyUncachedUsd.toFixed(2)}/mo** uncached (@ 2,200 turns/mo, $3/1M input).`
         ]
       : []),
     "- **MCP Budget Pro ($9 Launch · reg. $19 one-time)**: Unlock `MCP Budget Pro: Recommend Stack Profile`, `MCP Budget Pro: Export Sanitized Team Profiles`, and headless PR budget gates (`npx github:marketbrief247-pixel/mcp-budget --root . --max-tokens 25000 --max-tools 40`). Upgrade: https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI"
