@@ -28,7 +28,8 @@ Stop silently burning **30,000–50,000+ context tokens** every turn on idle MCP
 | Generate GitHub Actions PR budget check (`.github/workflows/mcp-budget-check.yml`) | — | **Included** |
 | Export secret-stripped `.mcp-budget/team-profiles.json` for Git | — | **Included** |
 
-**[Upgrade to MCP Budget Pro ($9 Launch · reg. $19 via Polar.sh)](https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI)** — *Limited launch offer, no subscription: cutting 30,000+ idle schema tokens/turn pays back $9 in days on frontier models.*
+**[Upgrade to MCP Budget Pro ($9 Launch · reg. $19 via Polar.sh)](https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI)** — *Limited launch offer, no subscription: cutting 30,000+ idle schema tokens/turn pays back $9 in days on frontier models.*  
+*2-min setup after checkout: copy your Polar.sh license key -> run `MCP Budget Pro: Activate License Key` (or click **Enter License Key** in the dashboard) -> Pro unlocks across up to 5 devices.*
 
 ## Key Highlights
 - **Interactive Dashboard**: Click the `MCP:` status bar item to open visual token/tool gauges, toggle individual servers on/off safely, and switch profiles in one click.
@@ -45,11 +46,13 @@ Stop silently burning **30,000–50,000+ context tokens** every turn on idle MCP
 - `MCP Budget Pro: Export Sanitized Team Profiles` (`mcpBudget.exportTeamProfiles`)
 - `MCP Budget Pro: Activate License Key` (`mcpBudget.activatePro`)
 
-## Local CLI
+## Headless / CI CLI
 
-Run headless checks directly from a cloned repo or downloaded package:
+Run headless checks directly without cloning, or from a local checkout:
 
 ```bash
+npx github:marketbrief247-pixel/mcp-budget --root . --max-tokens 25000 --max-tools 40
+# or from a cloned repo:
 node bin/mcp-budget-cli.js --root . --max-tokens 25000 --max-tools 40
 ```
 
