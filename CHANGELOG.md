@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 - 2026-12-26
+- Added estimated monthly USD savings (both `~0.1x` cached-prefix and uncached rates) to the audit report and Webview dashboard savings banner.
+- Fixed the headless CLI `npx` invocation example to target `npx github:marketbrief247-pixel/mcp-budget` without requiring a local clone.
+- Clarified post-checkout Polar.sh Pro license key activation in `README.md` and added VS Code Marketplace Trusted Publishing (OIDC) automation.
+
 ## 0.3.1 - 2026-12-20
 - Added value-moment Pro upgrade headlines showing personalized savable tokens/turn (`%`) or exceeded budget totals directly inside the Webview dashboard.
 - Updated Pro CTA copy and README for the limited **$9 Launch Price (reg. $19, one-time · 5 devices)** offer on Polar.sh.
