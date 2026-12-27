@@ -202,4 +202,33 @@ describe("MCP Budget Analyzer & Profiles", () => {
       fs.rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it("discovers user-global Cursor MCP configs when includeUserGlobal is enabled", () => {
+    const root = makeTempWorkspace();
+    const fakeHome = makeTempWorkspace();
+    try {
+      const globalCursorDir = path.join(fakeHome, ".cursor");
+      fs.mkdirSync(globalCursorDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(globalCursorDir, "mcp.json"),
+        JSON.stringify({
+          mcpServers: {
+            github: { command: "npx", args: ["-y", "@modelcontextprotocol/server-github"] },
+            playwright: { command: "npx", args: ["-y", "@playwright/mcp"] }
+          }
+        }),
+        "utf8"
+      );
+
+      const isolatedReport = analyzeWorkspace(root, { includeUserGlobal: false, userHomeDir: fakeHome });
+      assert.equal(isolatedReport.activeCount, 0);
+
+      const globalReport = analyzeWorkspace(root, { includeUserGlobal: true, userHomeDir: fakeHome });
+      assert.equal(globalReport.activeCount, 2);
+      assert.equal(globalReport.servers[0].sourceKind, "cursor-global");
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+      fs.rmSync(fakeHome, { recursive: true, force: true });
+    }
+  });
 });

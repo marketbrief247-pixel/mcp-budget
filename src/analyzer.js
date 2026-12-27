@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { parseJsonc } = require("./jsonc");
 const { detectWorkspaceStack } = require("./pro-rules");
@@ -14,15 +15,30 @@ function loadFootprints(footprintsPath = DEFAULT_FOOTPRINTS_PATH) {
 }
 
 /**
- * Discover candidate MCP configuration files under a workspace root.
+ * Discover candidate MCP configuration files under a workspace root (and optionally user-global Cursor/VS Code configs).
  */
-function discoverConfigFiles(workspaceRoot) {
+function discoverConfigFiles(workspaceRoot, options = {}) {
   const candidates = [
     { kind: "vscode", filePath: path.join(workspaceRoot, ".vscode", "mcp.json") },
     { kind: "cursor", filePath: path.join(workspaceRoot, ".cursor", "mcp.json") },
     { kind: "root", filePath: path.join(workspaceRoot, "mcp.json") }
   ];
-  return candidates.filter((c) => fs.existsSync(c.filePath));
+  if (options.includeUserGlobal) {
+    const homeDir = options.userHomeDir || os.homedir();
+    if (homeDir) {
+      candidates.push(
+        { kind: "cursor-global", filePath: path.join(homeDir, ".cursor", "mcp.json") },
+        { kind: "vscode-global", filePath: path.join(homeDir, ".vscode", "mcp.json") }
+      );
+    }
+  }
+  const seen = new Set();
+  return candidates.filter((c) => {
+    const resolved = path.resolve(c.filePath);
+    if (seen.has(resolved) || !fs.existsSync(c.filePath)) return false;
+    seen.add(resolved);
+    return true;
+  });
 }
 
 /**
@@ -85,7 +101,10 @@ function analyzeWorkspace(workspaceRoot, options = {}) {
   const vscodeHardCap = 128;
   const footprints = loadFootprints(options.footprintsPath);
 
-  const configFiles = discoverConfigFiles(workspaceRoot);
+  const configFiles = discoverConfigFiles(workspaceRoot, {
+    includeUserGlobal: Boolean(options.includeUserGlobal),
+    userHomeDir: options.userHomeDir
+  });
   const servers = [];
   const parseErrors = [];
 

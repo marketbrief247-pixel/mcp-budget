@@ -26,13 +26,14 @@ function getSettings() {
   const cfg = vscode.workspace.getConfiguration("mcpBudget");
   return {
     tokenBudget: cfg.get("tokenBudget", 25000),
-    toolWarningLimit: cfg.get("toolWarningLimit", 40)
+    toolWarningLimit: cfg.get("toolWarningLimit", 40),
+    includeUserGlobal: true
   };
 }
 
 function refreshStatusBar() {
   const root = getWorkspaceRoot();
-  if (!root || !statusBarItem) return;
+  if (!root || !statusBarItem) return null;
 
   const report = analyzeWorkspace(root, getSettings());
   const kTok = (report.totalTokens / 1000).toFixed(1);
@@ -42,6 +43,30 @@ function refreshStatusBar() {
     ? report.warnings.map((w) => w.message).join("\n")
     : "MCP context footprint is within budget. Click to inspect audit.";
   statusBarItem.show();
+  return report;
+}
+
+function maybeNudgeOverBudget(root, report) {
+  if (!root || !report || nudgedThisSession || !report.warnings || report.warnings.length === 0) return;
+  const savedLic = loadSavedLicense(root);
+  if (savedLic && savedLic.active) return;
+
+  nudgedThisSession = true;
+  const msg =
+    report.savingsPreview && report.savingsPreview.savableTokens > 0
+      ? `MCP Budget: You could trim ~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%) by disabling ${report.savingsPreview.excessServerNames.length} unused server(s).`
+      : `MCP Budget: Active MCP schemas use ~${report.totalTokens.toLocaleString()} tokens/turn (${report.totalTools} tools).`;
+  vscode.window
+    .showInformationMessage(msg, "Open Dashboard", "Save Profile (Free)", "Auto-Trim with Pro ($9)")
+    .then((choice) => {
+      if (choice === "Open Dashboard") {
+        vscode.commands.executeCommand("mcpBudget.openDashboard");
+      } else if (choice === "Save Profile (Free)") {
+        vscode.commands.executeCommand("mcpBudget.saveCurrentProfile");
+      } else if (choice === "Auto-Trim with Pro ($9)") {
+        vscode.env.openExternal(vscode.Uri.parse(DEFAULT_CHECKOUT_URL));
+      }
+    });
 }
 
 function activate(context) {
@@ -72,24 +97,7 @@ function activate(context) {
     outputChannel.appendLine(formatAuditMarkdown(report));
     outputChannel.show(true);
     refreshStatusBar();
-
-    const savedLic = loadSavedLicense(root);
-    if (!nudgedThisSession && report.warnings.length > 0 && !(savedLic && savedLic.active)) {
-      nudgedThisSession = true;
-      const msg =
-        report.savingsPreview && report.savingsPreview.savableTokens > 0
-          ? `MCP Budget: You could trim ~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%) by disabling ${report.savingsPreview.excessServerNames.length} unused server(s).`
-          : `MCP Budget: Active MCP schemas use ~${report.totalTokens.toLocaleString()} tokens/turn (${report.totalTools} tools).`;
-      vscode.window
-        .showInformationMessage(msg, "Save Profile (Free)", "Auto-Trim with Pro ($9)")
-        .then((choice) => {
-          if (choice === "Save Profile (Free)") {
-            vscode.commands.executeCommand("mcpBudget.saveCurrentProfile");
-          } else if (choice === "Auto-Trim with Pro ($9)") {
-            vscode.env.openExternal(vscode.Uri.parse(DEFAULT_CHECKOUT_URL));
-          }
-        });
-    }
+    maybeNudgeOverBudget(root, report);
   });
 
   const saveProfileCmd = vscode.commands.registerCommand("mcpBudget.saveCurrentProfile", async () => {
@@ -299,7 +307,8 @@ function activate(context) {
     exportTeamCmd,
     watcher
   );
-  refreshStatusBar();
+  const initialReport = refreshStatusBar();
+  maybeNudgeOverBudget(getWorkspaceRoot(), initialReport);
 }
 
 function deactivate() {}
