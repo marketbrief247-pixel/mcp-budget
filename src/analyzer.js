@@ -231,7 +231,7 @@ function formatAuditMarkdown(report) {
   if (report.servers.length === 0) {
     lines.push(
       report.configFiles.length === 0
-        ? "No `.vscode/mcp.json`, `.cursor/mcp.json`, or `mcp.json` found in this workspace."
+        ? "No `.vscode/mcp.json`, `.cursor/mcp.json`, or `mcp.json` found in this workspace (or user-global `~/.cursor/mcp.json`)."
         : "No MCP servers configured in discovered config file(s)."
     );
   } else {

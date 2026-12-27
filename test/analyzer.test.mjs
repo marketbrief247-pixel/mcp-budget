@@ -226,6 +226,12 @@ describe("MCP Budget Analyzer & Profiles", () => {
       const globalReport = analyzeWorkspace(root, { includeUserGlobal: true, userHomeDir: fakeHome });
       assert.equal(globalReport.activeCount, 2);
       assert.equal(globalReport.servers[0].sourceKind, "cursor-global");
+
+      const globalPath = globalReport.configFiles[0];
+      saveProfile(root, "global-baseline", globalPath);
+      const applied = applyProfile(root, "global-baseline", globalPath);
+      assert.equal(applied.serverCount, 2);
+      assert.ok(fs.existsSync(`${globalPath}.bak`));
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
       fs.rmSync(fakeHome, { recursive: true, force: true });

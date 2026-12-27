@@ -22,12 +22,27 @@ function getWorkspaceRoot() {
   return folders && folders.length > 0 ? folders[0].uri.fsPath : null;
 }
 
+function getDiscoveryOptions() {
+  return { includeUserGlobal: true };
+}
+
+async function selectTargetConfig(root, placeHolder) {
+  const configs = discoverConfigFiles(root, getDiscoveryOptions());
+  if (configs.length === 0) return { found: false, config: null };
+  if (configs.length === 1) return { found: true, config: configs[0] };
+  const picked = await vscode.window.showQuickPick(
+    configs.map((c) => ({ label: c.kind, description: c.filePath, config: c })),
+    { placeHolder }
+  );
+  return { found: true, config: picked ? picked.config : null };
+}
+
 function getSettings() {
   const cfg = vscode.workspace.getConfiguration("mcpBudget");
   return {
     tokenBudget: cfg.get("tokenBudget", 25000),
     toolWarningLimit: cfg.get("toolWarningLimit", 40),
-    includeUserGlobal: true
+    ...getDiscoveryOptions()
   };
 }
 
@@ -103,17 +118,18 @@ function activate(context) {
   const saveProfileCmd = vscode.commands.registerCommand("mcpBudget.saveCurrentProfile", async () => {
     const root = getWorkspaceRoot();
     if (!root) return;
-    const configs = discoverConfigFiles(root);
-    if (configs.length === 0) {
-      vscode.window.showWarningMessage("No .vscode/mcp.json or .cursor/mcp.json found in workspace.");
+    const selection = await selectTargetConfig(root, "Select which MCP config to save as a profile");
+    if (!selection.found) {
+      vscode.window.showWarningMessage("No .vscode/mcp.json, .cursor/mcp.json, or ~/.cursor/mcp.json found.");
       return;
     }
+    if (!selection.config) return;
     const name = await vscode.window.showInputBox({
       prompt: "Profile name (e.g. frontend-min, db-debug, docs)",
       placeHolder: "frontend-min"
     });
     if (!name) return;
-    saveProfile(root, name.trim(), configs[0].filePath);
+    saveProfile(root, name.trim(), selection.config.filePath);
     vscode.window.showInformationMessage(`Saved MCP profile '${name.trim()}'.`);
   });
 
@@ -130,9 +146,13 @@ function activate(context) {
       placeHolder: "Select an MCP profile to apply (creates .bak backup)"
     });
     if (!picked) return;
-    const configs = discoverConfigFiles(root);
-    if (configs.length === 0) return;
-    const res = applyProfile(root, picked, configs[0].filePath);
+    const selection = await selectTargetConfig(root, "Select which MCP config file to update");
+    if (!selection.found) {
+      vscode.window.showWarningMessage("No .vscode/mcp.json, .cursor/mcp.json, or ~/.cursor/mcp.json found.");
+      return;
+    }
+    if (!selection.config) return;
+    const res = applyProfile(root, picked, selection.config.filePath);
     refreshStatusBar();
     const action = await vscode.window.showInformationMessage(
       `Switched MCP profile to '${res.appliedProfile}' (${res.serverCount} servers). Reload window so the MCP client applies the change.`,
@@ -191,16 +211,17 @@ function activate(context) {
     const root = getWorkspaceRoot();
     if (!root) return;
     if (!(await ensureProActive(root))) return;
-    const configs = discoverConfigFiles(root);
-    if (configs.length > 0) {
-      const built = buildLeanProfileFromConfig(root, configs[0].filePath, "stack-lean");
+    const selection = await selectTargetConfig(root, "Select which MCP config to generate 'stack-lean' from");
+    if (selection.found) {
+      if (!selection.config) return;
+      const built = buildLeanProfileFromConfig(root, selection.config.filePath, "stack-lean");
       updateDashboardPanel(root);
       const choice = await vscode.window.showInformationMessage(
         `Saved '${built.profileName}' profile (${built.keptServers.length} kept, ${built.removedServers.length} trimmed).`,
         "Apply 'stack-lean' Now"
       );
       if (choice === "Apply 'stack-lean' Now") {
-        applyProfile(root, built.profileName, configs[0].filePath);
+        applyProfile(root, built.profileName, selection.config.filePath);
         refreshStatusBar();
         updateDashboardPanel(root);
       }

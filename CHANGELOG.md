@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 - 2026-12-28
+- Added user-global `~/.cursor/mcp.json` and `~/.vscode/mcp.json` discovery across status bar, audit, Webview dashboard, profile Save/Switch, and Pro `stack-lean` generation (with config picker when multiple files exist).
+- Added a once-per-session startup bloat nudge toast with direct actions to open the dashboard, save a free baseline profile, or auto-trim with Pro.
+
 ## 0.3.2 - 2026-12-26
 - Added estimated monthly USD savings (both `~0.1x` cached-prefix and uncached rates) to the audit report and Webview dashboard savings banner.
 - Fixed the headless CLI `npx` invocation example to target `npx github:marketbrief247-pixel/mcp-budget` without requiring a local clone.

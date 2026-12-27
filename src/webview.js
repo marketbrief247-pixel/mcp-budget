@@ -54,7 +54,7 @@ function renderDashboardHtml(report, options = {}) {
             </tr>`;
           })
           .join("\n")
-      : `<tr><td colspan="6" class="muted">No <code>.vscode/mcp.json</code> or <code>.cursor/mcp.json</code> servers found in workspace.</td></tr>`;
+      : `<tr><td colspan="6" class="muted">No <code>.vscode/mcp.json</code>, <code>.cursor/mcp.json</code>, or <code>~/.cursor/mcp.json</code> servers found.</td></tr>`;
 
   const proHeadline =
     savings && savings.savableTokens > 0
