@@ -237,4 +237,30 @@ describe("MCP Budget Analyzer & Profiles", () => {
       fs.rmSync(fakeHome, { recursive: true, force: true });
     }
   });
+
+  it("matches remote catalogued MCP servers by URL (genesis-x402-gateway)", () => {
+    const root = makeTempWorkspace();
+    try {
+      const vscodeDir = path.join(root, ".vscode");
+      fs.mkdirSync(vscodeDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(vscodeDir, "mcp.json"),
+        JSON.stringify({
+          servers: {
+            paymentsGateway: { url: "https://genesis-x402-edge.dextermos-485.workers.dev/mcp" }
+          }
+        }),
+        "utf8"
+      );
+
+      const report = analyzeWorkspace(root);
+      assert.equal(report.activeCount, 1);
+      assert.equal(report.servers[0].known, true);
+      assert.equal(report.servers[0].matchedId, "genesis-x402-gateway");
+      assert.equal(report.totalTools, 19);
+      assert.equal(report.totalTokens, 4100);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

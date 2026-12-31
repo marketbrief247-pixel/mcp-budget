@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-07",
+  "updated_at": "2027-01-01",
   "notes": "Curated baseline estimates of tool counts and schema token overhead per MCP server when loaded into an LLM context window.",
   "default_unknown_server": {
     "estimated_tools": 10,
@@ -161,6 +161,12 @@
       "keywords": ["stripe", "@stripe/mcp"],
       "estimated_tools": 16,
       "estimated_tokens": 6900,
+      "category": "payments"
+    },
+    "genesis-x402-gateway": {
+      "keywords": ["genesis-x402-gateway", "x402-mcp-gateway", "genesis-x402-edge"],
+      "estimated_tools": 19,
+      "estimated_tokens": 4100,
       "category": "payments"
     },
     "shopify": {

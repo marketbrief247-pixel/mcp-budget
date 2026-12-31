@@ -20,7 +20,7 @@ Stop silently burning **30,000–50,000+ context tokens** every turn on idle MCP
 | Capability | Free (100% Local) | Pro ($9 Launch · reg. $19 · 5 Devices) |
 |---|---|---|
 | Live status bar footprint + Interactive Dashboard | Included | Included |
-| 41-server catalog & JSONC config support (`.vscode`, `.cursor`, `~/.cursor/mcp.json`) | Included | Included |
+| 42-server catalog & JSONC config support (`.vscode`, `.cursor`, `~/.cursor/mcp.json`) | Included | Included |
 | Per-server **Enable / Disable** toggles with `.bak` backup | Included | Included |
 | Named profile save & 1-click switching | Included | Included |
 | Personalized **Stack Savings Preview** in audits & dashboard | Included | Included |
