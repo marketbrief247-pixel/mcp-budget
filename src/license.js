@@ -3,7 +3,7 @@ const path = require("node:path");
 
 const POLAR_VALIDATE_URL = "https://api.polar.sh/v1/customer-portal/license-keys/validate";
 const DEFAULT_ORGANIZATION_ID = "248284ad-196b-4dc2-9846-21f128d19cc1";
-const DEFAULT_CHECKOUT_URL = "https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI";
+const DEFAULT_CHECKOUT_URL = "https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI?utm_source=ide-ext&utm_medium=license-cta&utm_campaign=mcp-budget";
 
 function getLicensePath(workspaceRoot) {
   return path.join(workspaceRoot, ".mcp-budget", "license.json");

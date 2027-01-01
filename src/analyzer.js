@@ -258,7 +258,7 @@ function formatAuditMarkdown(report) {
           `- **Personalized Savings Preview**: Based on your workspace (${report.savingsPreview.signals.length > 0 ? report.savingsPreview.signals.join(", ") : "default stack"}), disabling ${report.savingsPreview.excessServerNames.length} non-stack server(s) (${report.savingsPreview.excessServerNames.join(", ")}) could save **~${report.savingsPreview.savableTokens.toLocaleString()} tokens/turn (-${report.savingsPreview.savablePct}%)** and **${report.savingsPreview.savableTools} tools** — est. **~$${report.savingsPreview.estMonthlyCachedUsd.toFixed(2)}/mo** cached (~0.1x) to **~$${report.savingsPreview.estMonthlyUncachedUsd.toFixed(2)}/mo** uncached (@ 2,200 turns/mo, $3/1M input).`
         ]
       : []),
-    "- **MCP Budget Pro ($9 Launch · reg. $19 one-time)**: Unlock `MCP Budget Pro: Recommend Stack Profile`, `MCP Budget Pro: Export Sanitized Team Profiles`, and headless PR budget gates (`npx github:marketbrief247-pixel/mcp-budget --root . --max-tokens 25000 --max-tools 40`). Upgrade: https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI"
+    "- **MCP Budget Pro ($9 Launch · reg. $19 one-time)**: Unlock `MCP Budget Pro: Recommend Stack Profile`, `MCP Budget Pro: Export Sanitized Team Profiles`, and headless PR budget gates (`npx github:marketbrief247-pixel/mcp-budget --root . --max-tokens 25000 --max-tools 40`). Upgrade: https://buy.polar.sh/polar_cl_UVwLQ3fuwancYUbMbybixGiFaXIafwr1Owpii0VbumI?utm_source=ide-ext&utm_medium=audit-report&utm_campaign=mcp-budget"
   );
   return lines.join("\n");
 }
